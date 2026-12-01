@@ -433,7 +433,7 @@ export interface Database {
         Returns: number;
       };
       retry_incomplete_deletions: {
-        Args: {};
+        Args: Record<string, never>;
         Returns: {
           id: number;
           user_id: string;
