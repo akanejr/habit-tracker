@@ -49,27 +49,30 @@
 
 **Project Reference:** `retkelaxegvlkuzhgosz`  
 **Region:** eu-west-1  
-**Status:** ACTIVE_HEALTHY  
-**Database Version:** PostgreSQL 17.12.0.000
+**Status:** ACTIVE_HEALTHY (as reported by connector)  
+**Database Version:** PostgreSQL 17.12.0.000 (as reported by connector)
 
-### Verified Migration History (Read-Only Query)
+### Migration History (Read-Only Supabase Connector)
 
-```sql
-SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version;
+The migration history was retrieved using the Supabase connector's `list_migrations` tool, which queries the Supabase Management API for the project's migration history. This was a read-only API call — **no SQL was executed against the hosted database, no migrations were applied, and no settings or data were changed.**
+
+**Disclosure:** The hosted Supabase API was accessed via read-only connector tools (`list_projects`, `list_migrations`, `get_auth_config`, `list_api_keys`) during the preparation phase. This was done to verify the current state of the hosted project. No write operations were performed.
+
+**Connector result:**
+```json
+{
+  "items": [
+    {"version": "20261117120210", "name": "initial_schema"},
+    {"version": "20261117133259", "name": "gate_2_privilege_hardening"},
+    {"version": "20261118093947", "name": "add_habit_preferred_time"},
+    {"version": "20261118173449", "name": "habit_version_history"}
+  ]
+}
 ```
 
-**Result:**
-```
-version          | name
------------------|------------------------------
-20261117120210   | initial_schema
-20261117133259   | gate_2_privilege_hardening
-20261118093947   | add_habit_preferred_time
-20261118173449   | habit_version_history
-(4 rows)
-```
+**Status:** 4 migrations reported by connector. **Not independently verified via direct SQL query.** Manual verification via Supabase Dashboard → Database → Migrations is recommended before deployment.
 
-**Conclusion:** Only Phase 1 migrations (4 of 24) have been applied. **20 migrations remain pending.**
+**If confirmed:** Only Phase 1 migrations (4 of 24) have been applied. **20 migrations would remain pending.**
 
 ---
 
