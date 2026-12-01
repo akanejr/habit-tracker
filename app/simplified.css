@@ -1,0 +1,1094 @@
+/* ================================================================
+   BLOOM — Simplified Design System
+   Reference: bloom-redesign-reference.html
+   Single-habit focus · Giant check ring · Minimal chrome
+   ================================================================ */
+
+/* --- 1. Exact Reference Tokens ------------------------------------ */
+.bloom-workspace {
+  --bg: #0F1F17;
+  --surface: #162B21;
+  --tab: #0B1812;
+  --line: #23402F;
+  --ring: #3B5C49;
+  --accent: #B7E4A8;
+  --text: #E8F1EA;
+  --muted: #A9C2B1;
+  --on: #0F1F17;
+  --bar: #2C4A3A;
+  --danger: #F2B8AC;
+  --danger-border: #E8A598;
+  --success-bg: #1e3826;
+  --success-text: #B7E4A8;
+  --warning-bg: #2e2a1a;
+  --warning-text: #e8d5a0;
+  --error-bg: #3a2220;
+  --error-text: #F2B8AC;
+  --focus-ring: #B7E4A8;
+
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-card: 24px;
+  --radius-tile: 18px;
+  --radius-btn: 14px;
+  --radius-note: 14px;
+  --transition: 180ms ease;
+
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 80px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+
+/* --- 2. Light Theme ------------------------------------------------ */
+.bloom-workspace.theme-light {
+  --bg: #F2F5F0;
+  --surface: #FFFFFF;
+  --tab: #E8EDE6;
+  --line: #D4DED0;
+  --ring: #B8C8B4;
+  --accent: #2D6B3F;
+  --text: #1A2B20;
+  --muted: #5A7262;
+  --on: #FFFFFF;
+  --bar: #D4DED0;
+  --danger: #A83F37;
+  --danger-border: #C86860;
+  --success-bg: #E4F2E2;
+  --success-text: #1e5a28;
+  --warning-bg: #FEF6E2;
+  --warning-text: #6a5218;
+  --error-bg: #FDE8E4;
+  --error-text: #7a3530;
+  --focus-ring: #2D6B3F;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  .bloom-workspace.theme-system {
+    --bg: #F2F5F0;
+    --surface: #FFFFFF;
+    --tab: #E8EDE6;
+    --line: #D4DED0;
+    --ring: #B8C8B4;
+    --accent: #2D6B3F;
+    --text: #1A2B20;
+    --muted: #5A7262;
+    --on: #FFFFFF;
+    --bar: #D4DED0;
+    --danger: #A83F37;
+    --danger-border: #C86860;
+    --success-bg: #E4F2E2;
+    --success-text: #1e5a28;
+    --warning-bg: #FEF6E2;
+    --warning-text: #6a5218;
+    --error-bg: #FDE8E4;
+    --error-text: #7a3530;
+    --focus-ring: #2D6B3F;
+    color-scheme: light;
+  }
+}
+
+/* --- 3. Typography ------------------------------------------------- */
+.bloom-workspace .bl-mark {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.bloom-workspace h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(30px, 7vw, 36px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--text);
+}
+
+.bloom-workspace .bl-hl {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.bloom-workspace .bl-muted { color: var(--muted); }
+.bloom-workspace .bl-sm { font-size: 13px; }
+
+/* --- 4. Layout (no header bar — brand mark only) ------------------- */
+.bloom-workspace .bloom-header {
+  display: none;
+}
+
+.bloom-workspace .bloom-main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: calc(100vh - 80px);
+  min-height: calc(100dvh - 80px);
+}
+
+/* --- 5. Cards ------------------------------------------------------ */
+.bloom-workspace .bl-card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bloom-workspace .bl-card-center {
+  align-items: center;
+  gap: 14px;
+}
+
+/* Reuse .bloom-panel for backward compat with forms/details */
+.bloom-workspace .bloom-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin: 10px 0;
+}
+
+.bloom-workspace .bloom-panel p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* --- 6. Buttons ---------------------------------------------------- */
+.bloom-workspace .bl-btn {
+  min-height: 48px;
+  border-radius: var(--radius-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 15px var(--font-sans);
+  border: 0;
+  background: var(--accent);
+  color: var(--on);
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0 20px;
+  transition: opacity var(--transition);
+  width: 100%;
+}
+
+.bloom-workspace .bl-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.bloom-workspace .bl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bloom-workspace .bl-btn-o {
+  background: transparent;
+  border: 1px solid var(--ring);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.bloom-workspace .bl-btn-d {
+  background: transparent;
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.bloom-workspace .bl-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.bloom-workspace .bl-row > * {
+  flex: 1;
+}
+
+/* Backward compat buttons */
+.bloom-workspace .bloom-main button {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--ring);
+  border-radius: var(--radius-btn);
+  padding: 10px 16px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;
+  transition: all var(--transition);
+}
+
+.bloom-workspace .bloom-main button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.bloom-workspace .bloom-main button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bloom-workspace .bloom-main .bloom-primary {
+  background: var(--accent) !important;
+  color: var(--on) !important;
+  border-color: var(--accent) !important;
+}
+
+.bloom-workspace .bloom-main .bloom-secondary {
+  background: transparent !important;
+  border-color: var(--ring) !important;
+  color: var(--text) !important;
+}
+
+/* --- 7. Check Ring (hero element) ---------------------------------- */
+.bl-ring {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 10px solid var(--ring);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.3s ease, border-color 0.3s ease;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.bl-ring svg {
+  stroke: var(--muted);
+  opacity: 0.25;
+  transition: opacity 0.3s ease, stroke 0.3s ease;
+}
+
+.bl-ring.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.bl-ring.done svg {
+  stroke: var(--on);
+  opacity: 1;
+}
+
+.bl-ring:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.bl-ring:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- 8. Week Strip ------------------------------------------------- */
+.bl-week {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.bl-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bl-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--muted);
+  transition: all var(--transition);
+}
+
+.bl-dot.today {
+  border: 2px solid var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bl-dot.done {
+  background: var(--ring);
+  color: var(--text);
+}
+
+.bl-dot.today.done {
+  background: var(--accent);
+  color: var(--on);
+}
+
+/* --- 9. Habit Navigation Dots -------------------------------------- */
+.bl-habit-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bl-habit-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ring);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all var(--transition);
+  min-height: auto !important;
+}
+
+.bl-habit-dot.active {
+  background: var(--accent);
+  width: 24px;
+  border-radius: 4px;
+}
+
+/* --- 10. Link ------------------------------------------------------ */
+.bl-link {
+  align-self: center;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.bl-link:hover {
+  opacity: 0.8;
+}
+
+/* --- 11. Progress: Bar Chart --------------------------------------- */
+.bl-chart {
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.bl-col {
+  width: 32px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bl-bar {
+  width: 20px;
+  border-radius: 6px;
+  background: var(--bar);
+  min-height: 4px;
+  transition: height 0.4s ease, background 0.2s ease;
+}
+
+.bl-bar.on {
+  background: var(--accent);
+}
+
+/* --- 12. Progress: Stat Tiles -------------------------------------- */
+.bl-tile {
+  flex: 1;
+  background: var(--surface);
+  border-radius: var(--radius-tile);
+  padding: 14px;
+}
+
+.bl-tile b {
+  display: block;
+  font: 400 22px var(--font-serif);
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.bl-tile span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* --- 13. Settings: Input Field ------------------------------------- */
+.bl-field {
+  height: 48px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--ring);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px var(--font-sans);
+  padding: 0 14px;
+  width: 100%;
+  transition: border-color var(--transition);
+}
+
+.bl-field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.bl-field::placeholder {
+  color: var(--muted);
+}
+
+/* --- 14. Settings: Segmented Control ------------------------------- */
+.bl-seg {
+  display: flex;
+  gap: 6px;
+  background: var(--bg);
+  border-radius: var(--radius-btn);
+  padding: 4px;
+}
+
+.bl-seg button {
+  flex: 1;
+  min-height: 44px !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font: 500 14px var(--font-sans) !important;
+  cursor: pointer;
+  padding: 0 !important;
+  transition: all var(--transition);
+}
+
+.bl-seg button:hover {
+  color: var(--text) !important;
+}
+
+.bl-seg .sel {
+  background: var(--accent) !important;
+  color: var(--on) !important;
+  font-weight: 600 !important;
+}
+
+/* --- 15. Settings: Note -------------------------------------------- */
+.bl-note {
+  background: var(--surface);
+  border-radius: var(--radius-note);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* --- 16. Navigation (text-only, 72px) ------------------------------ */
+.bloom-workspace .bloom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 72px;
+  border-top: 1px solid var(--line);
+  background: var(--tab);
+  display: flex;
+  padding: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bloom-workspace .bloom-nav button {
+  flex: 1;
+  background: none !important;
+  border: 0 !important;
+  color: var(--muted) !important;
+  font: 500 12px var(--font-sans) !important;
+  cursor: pointer;
+  min-height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition);
+}
+
+.bloom-workspace .bloom-nav button:hover {
+  color: var(--text) !important;
+  background: none !important;
+  border-color: transparent !important;
+}
+
+.bloom-workspace .bloom-nav button[aria-current="page"] {
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+}
+
+.bloom-workspace .bloom-nav button svg {
+  display: none;
+}
+
+/* --- 17. Notices & Alerts ------------------------------------------ */
+.bloom-workspace .bloom-local-notice {
+  background: var(--surface);
+  border-radius: var(--radius-note);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bloom-workspace .bloom-local-notice strong {
+  color: var(--text);
+}
+
+.bloom-workspace .bloom-local-notice a {
+  color: var(--accent);
+}
+
+.bloom-workspace .bloom-success {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-radius: var(--radius-note);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bloom-workspace .bloom-alert {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-radius: var(--radius-note);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bloom-workspace .bloom-warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-radius: var(--radius-note);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* --- 18. Timer ----------------------------------------------------- */
+.bloom-workspace .bloom-timer {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin: 0;
+}
+
+.bloom-workspace .bloom-timer .bloom-kicker {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--accent) !important;
+}
+
+.bloom-workspace .bloom-clock {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(32px, 8vw, 48px) !important;
+  font-weight: 300 !important;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text) !important;
+  margin: 8px 0 !important;
+}
+
+.bloom-workspace .bloom-timer-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px !important;
+  font-weight: 600;
+  color: var(--text) !important;
+}
+
+.bloom-workspace .bloom-timer-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.bloom-workspace .bloom-timer-state.is-running .bloom-timer-indicator {
+  animation: bl-pulse 2s ease-in-out infinite;
+}
+
+.bloom-workspace .bloom-timer-state.is-paused .bloom-timer-indicator {
+  background: var(--danger);
+}
+
+@keyframes bl-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.bloom-workspace .bloom-timer-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bloom-workspace .bloom-timer-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.bloom-workspace .bloom-timer-cancel {
+  background: transparent !important;
+  border-color: var(--danger-border) !important;
+  color: var(--danger) !important;
+}
+
+.bloom-workspace .bloom-timer p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bloom-workspace .bloom-timer-note {
+  font-size: 12px !important;
+  color: var(--muted) !important;
+}
+
+/* Card timer variant */
+.bloom-workspace .bloom-card-timer {
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-card) !important;
+  padding: 16px !important;
+  margin-top: 8px;
+}
+
+.bloom-workspace .bloom-card-timer .bloom-clock {
+  font-size: clamp(24px, 6vw, 32px) !important;
+}
+
+.bloom-workspace .bloom-confirm {
+  padding: 14px;
+  margin-top: 10px;
+  background: var(--error-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-note);
+}
+
+.bloom-workspace .bloom-confirm p {
+  color: var(--danger) !important;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+/* --- 19. Forms (dialogs for create/edit/quick/goal) ---------------- */
+.bloom-workspace .bloom-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0;
+  color: var(--text);
+}
+
+.bloom-workspace .bloom-form input,
+.bloom-workspace .bloom-form textarea,
+.bloom-workspace select {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--ring);
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 14px;
+  font: 400 15px var(--font-sans);
+  transition: border-color var(--transition);
+}
+
+.bloom-workspace .bloom-form textarea {
+  height: auto;
+  min-height: 80px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.bloom-workspace .bloom-form input:focus,
+.bloom-workspace .bloom-form textarea:focus,
+.bloom-workspace select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.bloom-workspace .bloom-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  margin: 14px 0;
+  padding: 12px;
+}
+
+.bloom-workspace .bloom-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.bloom-workspace .bloom-form fieldset input[type="radio"] {
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+.bloom-workspace .bloom-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bloom-workspace .bloom-actions button {
+  flex: 1;
+}
+
+/* --- 20. Detail Page ----------------------------------------------- */
+.bloom-workspace .bloom-detail-page {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.bloom-workspace .bloom-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bloom-workspace .bloom-back-button {
+  color: var(--accent) !important;
+  font-weight: 600;
+  font-size: 14px;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  min-height: auto !important;
+}
+
+.bloom-workspace .bloom-detail-hero h1 {
+  margin: 6px 0 10px;
+}
+
+.bloom-workspace .bloom-detail-description {
+  color: var(--muted) !important;
+  font-size: 15px !important;
+  line-height: 1.5;
+}
+
+.bloom-workspace .bloom-detail-meta {
+  font-size: 12px !important;
+  color: var(--muted) !important;
+}
+
+.bloom-workspace .bloom-detail-main-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bloom-workspace .bloom-detail-main-grid > .bloom-panel {
+  margin: 0;
+}
+
+.bloom-workspace .bloom-detail-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.bloom-workspace .bloom-detail-stat {
+  background: var(--surface);
+  border-radius: var(--radius-tile);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  min-height: auto;
+}
+
+.bloom-workspace .bloom-detail-stat > span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bloom-workspace .bloom-detail-stat > strong {
+  font: 400 22px var(--font-serif);
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.bloom-workspace .bloom-detail-stat > small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.bloom-workspace .bloom-detail-progress-track {
+  height: 8px;
+  background: var(--ring);
+  border-radius: 100px;
+}
+
+.bloom-workspace .bloom-detail-progress-track > span {
+  background: var(--accent);
+  border-radius: 100px;
+}
+
+.bloom-workspace .bloom-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bloom-workspace .bloom-detail-actions button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.bloom-workspace .bloom-history {
+  padding-left: 20px;
+}
+
+.bloom-workspace .bloom-history li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bloom-workspace .bloom-history li p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+.bloom-workspace .bloom-detail-history-details {
+  padding: 16px 20px;
+}
+
+.bloom-workspace .bloom-detail-history-details summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bloom-workspace .bloom-link {
+  color: var(--accent) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  min-height: auto !important;
+}
+
+.bloom-workspace .bloom-section-heading {
+  margin: 24px 0 12px;
+}
+
+.bloom-workspace .bloom-section-heading h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0;
+  color: var(--text);
+}
+
+.bloom-workspace .bloom-section-heading h2 span {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: var(--ring);
+  color: var(--muted);
+  font: 600 11px var(--font-sans);
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.bloom-workspace .bloom-section-heading .bloom-kicker {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  margin-bottom: 4px;
+}
+
+.bloom-workspace .bloom-kicker {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+}
+
+/* --- 21. Progress View Specific ------------------------------------ */
+.bloom-workspace .bloom-report-habit {
+  font: 600 15px var(--font-sans) !important;
+  margin: 0 0 8px;
+}
+
+.bloom-workspace .bloom-list .bloom-panel p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 4px 0;
+}
+
+/* Week navigation */
+.bl-week-nav {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  gap: 4px;
+}
+
+.bl-week-nav .bl-link {
+  color: var(--muted);
+  align-self: auto;
+  min-height: auto;
+  font-size: 15px;
+}
+
+.bl-week-nav b {
+  text-align: center;
+  flex: 2;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* --- 22. Streak badge ---------------------------------------------- */
+.bl-streak {
+  color: var(--accent);
+}
+
+/* --- 23. Loading & Empty ------------------------------------------- */
+.bloom-workspace .bloom-loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.bloom-workspace .bloom-loading-state p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* --- 24. Focus ----------------------------------------------------- */
+.bloom-workspace :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- 25. Selection ------------------------------------------------- */
+.bloom-workspace ::selection {
+  background: var(--accent);
+  color: var(--on);
+}
+
+/* --- 26. Responsive ------------------------------------------------ */
+@media (max-width: 420px) {
+  .bloom-workspace .bloom-main {
+    padding: 24px 20px 0;
+    gap: 16px;
+  }
+
+  .bl-ring {
+    width: 148px;
+    height: 148px;
+    border-width: 8px;
+  }
+
+  .bl-ring svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .bl-dot {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .bloom-workspace h1 {
+    font-size: clamp(26px, 7vw, 32px);
+  }
+
+  .bloom-workspace .bl-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .bloom-workspace .bloom-detail-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bloom-workspace .bloom-detail-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .bloom-workspace .bloom-main {
+    max-width: 520px;
+    padding-top: 40px;
+  }
+}
+
+/* --- 27. Reduced Motion -------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .bloom-workspace *,
+  .bloom-workspace *::before,
+  .bloom-workspace *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
