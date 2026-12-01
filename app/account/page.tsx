@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AccountDeletion } from "@/components/account/account-deletion";
+import { Brand } from "@/components/brand";
+import Link from "next/link";
 import { isPhaseOneSimulation } from "@/lib/phase1-mode";
 
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
-  // In simulation mode, redirect to dashboard
   if (isPhaseOneSimulation()) {
     redirect("/dashboard");
   }
@@ -18,7 +19,6 @@ export default async function AccountPage() {
     redirect("/login");
   }
 
-  // Get user profile
   const { data: profile } = await supabase
     .from("profiles")
     .select("display_name, created_at")
@@ -26,34 +26,39 @@ export default async function AccountPage() {
     .single();
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-2xl">
-      <h1 className="text-3xl font-bold mb-8">Account Settings</h1>
+    <div className="bloom-workspace theme-system">
+      <header className="bloom-header">
+        <Brand />
+        <Link href="/dashboard" style={{fontSize:"13px",fontWeight:600,color:"var(--accent)",textDecoration:"none"}}>← Back to dashboard</Link>
+      </header>
+      <main className="bloom-main" style={{maxWidth:"640px"}}>
+        <p className="bloom-kicker">Your account</p>
+        <h1 style={{margin:"8px 0 24px"}}>Account settings</h1>
 
-      {/* Account Information */}
-      <section className="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
-        <h2 className="text-xl font-semibold mb-4">Account Information</h2>
-        <dl className="space-y-3">
-          <div>
-            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Email</dt>
-            <dd className="text-base text-gray-900 dark:text-gray-100">{user.email}</dd>
-          </div>
-          {profile?.display_name && (
+        <section className="bloom-panel" style={{marginBottom:"24px"}}>
+          <p className="bloom-kicker" style={{marginBottom:"12px"}}>Profile information</p>
+          <dl style={{display:"flex",flexDirection:"column",gap:"16px"}}>
             <div>
-              <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Display Name</dt>
-              <dd className="text-base text-gray-900 dark:text-gray-100">{profile.display_name}</dd>
+              <dt style={{fontSize:"12px",fontWeight:600,color:"var(--text-muted)",letterSpacing:"0.04em",textTransform:"uppercase",marginBottom:"4px"}}>Email</dt>
+              <dd style={{fontSize:"15px",color:"var(--text)",margin:0}}>{user.email}</dd>
             </div>
-          )}
-          <div>
-            <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Account Created</dt>
-            <dd className="text-base text-gray-900 dark:text-gray-100">
-              {profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : "Unknown"}
-            </dd>
-          </div>
-        </dl>
-      </section>
+            {profile?.display_name && (
+              <div>
+                <dt style={{fontSize:"12px",fontWeight:600,color:"var(--text-muted)",letterSpacing:"0.04em",textTransform:"uppercase",marginBottom:"4px"}}>Display name</dt>
+                <dd style={{fontSize:"15px",color:"var(--text)",margin:0}}>{profile.display_name}</dd>
+              </div>
+            )}
+            <div>
+              <dt style={{fontSize:"12px",fontWeight:600,color:"var(--text-muted)",letterSpacing:"0.04em",textTransform:"uppercase",marginBottom:"4px"}}>Account created</dt>
+              <dd style={{fontSize:"15px",color:"var(--text)",margin:0}}>
+                {profile?.created_at ? new Date(profile.created_at).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" }) : "Unknown"}
+              </dd>
+            </div>
+          </dl>
+        </section>
 
-      {/* Account Deletion */}
-      <AccountDeletion userId={user.id} email={user.email || ""} />
+        <AccountDeletion userId={user.id} email={user.email || ""} />
+      </main>
     </div>
   );
 }

@@ -26,7 +26,6 @@ export function AccountDeletion({ userId, email }: AccountDeletionProps) {
     setError(null);
 
     try {
-      // Call the server-side API route (never expose service role key to client)
       const response = await fetch("/api/account/delete", {
         method: "DELETE",
         headers: {
@@ -39,8 +38,6 @@ export function AccountDeletion({ userId, email }: AccountDeletionProps) {
 
       if (!response.ok) {
         if (result.partialSuccess) {
-          // Database deletion succeeded, but Auth deletion failed
-          // Recovery mechanism is automatically scheduled
           setError(
             "Your account data has been deleted. Authentication deletion is being retried automatically. You will receive confirmation when complete."
           );
@@ -54,10 +51,8 @@ export function AccountDeletion({ userId, email }: AccountDeletionProps) {
         throw new Error("Account deletion failed");
       }
 
-      // Show success message
       setSuccess(true);
 
-      // Redirect to home page after a short delay
       setTimeout(() => {
         router.push("/");
       }, 2000);
@@ -70,11 +65,9 @@ export function AccountDeletion({ userId, email }: AccountDeletionProps) {
 
   if (success) {
     return (
-      <section className="p-6 bg-green-50 dark:bg-green-900/20 rounded-lg shadow">
-        <h2 className="text-xl font-semibold mb-4 text-green-900 dark:text-green-100">
-          Account Deleted Successfully
-        </h2>
-        <p className="text-green-800 dark:text-green-200">
+      <section className="bloom-panel" style={{borderColor:"var(--success)",background:"var(--success-bg)"}}>
+        <h2 style={{color:"var(--success)",marginBottom:"8px"}}>Account deleted successfully</h2>
+        <p style={{color:"var(--text-secondary)"}}>
           Your account and all associated data have been permanently deleted. You will be redirected
           to the home page shortly.
         </p>
@@ -83,80 +76,83 @@ export function AccountDeletion({ userId, email }: AccountDeletionProps) {
   }
 
   return (
-    <section className="p-6 bg-white dark:bg-gray-800 rounded-lg shadow border-2 border-red-200 dark:border-red-800">
-      <h2 className="text-xl font-semibold mb-4 text-red-900 dark:text-red-100">
-        Delete Account
-      </h2>
-      <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 rounded border border-red-200 dark:border-red-800">
-        <p className="text-sm text-red-800 dark:text-red-200 mb-2">
-          <strong>Warning:</strong> This action is permanent and cannot be undone.
-        </p>
-        <p className="text-sm text-red-700 dark:text-red-300">
-          Deleting your account will permanently remove:
-        </p>
-        <ul className="list-disc list-inside text-sm text-red-700 dark:text-red-300 mt-2 space-y-1">
-          <li>Your profile and display name</li>
-          <li>All your habits and habit history</li>
-          <li>All session data and logs</li>
-          <li>All goal versions and progress</li>
-        </ul>
-      </div>
-
-      {!showConfirmation ? (
-        <button
-          onClick={() => setShowConfirmation(true)}
-          className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-        >
-          Delete My Account
-        </button>
-      ) : (
-        <div className="space-y-4">
-          <div>
-            <label
-              htmlFor="confirmation"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-            >
-              To confirm deletion, type <strong>DELETE</strong> below:
-            </label>
-            <input
-              id="confirmation"
-              type="text"
-              value={confirmationText}
-              onChange={(e) => setConfirmationText(e.target.value)}
-              placeholder="Type DELETE MY ACCOUNT to confirm"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:text-gray-100"
-              disabled={isDeleting}
-            />
+    <section style={{marginTop:"32px"}}>
+      <div style={{borderTop:"2px solid var(--danger)",borderRadius:"var(--radius-md) var(--radius-md) 0 0"}}>
+        <div className="bloom-panel" style={{borderColor:"var(--danger)",background:"var(--danger-bg)",marginTop:"0",borderTopLeftRadius:0,borderTopRightRadius:0}}>
+          <p className="bloom-kicker" style={{color:"var(--danger)!important",marginBottom:"12px"}}>Danger zone</p>
+          <h2 style={{marginBottom:"12px",color:"var(--danger)"}}>Delete account</h2>
+          <div style={{padding:"14px 16px",background:"rgba(200,68,58,0.1)",borderRadius:"var(--radius-sm)",marginBottom:"16px",border:"1px solid rgba(200,68,58,0.3)"}}>
+            <p style={{fontSize:"13px",color:"var(--error)",marginBottom:"8px"}}>
+              <strong>Warning:</strong> This action is permanent and cannot be undone.
+            </p>
+            <p style={{fontSize:"13px",color:"var(--text-secondary)",marginBottom:"8px"}}>
+              Deleting your account will permanently remove:
+            </p>
+            <ul style={{listStyle:"none",padding:0,margin:0,display:"flex",flexDirection:"column",gap:"6px"}}>
+              <li style={{fontSize:"12px",color:"var(--text-secondary)",paddingLeft:"16px",position:"relative"}}><span style={{position:"absolute",left:0}}>·</span> Your profile and display name</li>
+              <li style={{fontSize:"12px",color:"var(--text-secondary)",paddingLeft:"16px",position:"relative"}}><span style={{position:"absolute",left:0}}>·</span> All your habits and habit history</li>
+              <li style={{fontSize:"12px",color:"var(--text-secondary)",paddingLeft:"16px",position:"relative"}}><span style={{position:"absolute",left:0}}>·</span> All session data and logs</li>
+              <li style={{fontSize:"12px",color:"var(--text-secondary)",paddingLeft:"16px",position:"relative"}}><span style={{position:"absolute",left:0}}>·</span> All goal versions and progress</li>
+            </ul>
           </div>
 
-          {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded">
-              <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+          {!showConfirmation ? (
+            <button
+              onClick={() => setShowConfirmation(true)}
+              style={{background:"var(--danger)",color:"#fff",border:"1px solid var(--danger)",borderRadius:"var(--radius-sm)",padding:"10px 20px",fontSize:"13px",fontWeight:600,cursor:"pointer"}}
+            >
+              Delete my account
+            </button>
+          ) : (
+            <div style={{display:"flex",flexDirection:"column",gap:"14px"}}>
+              <div>
+                <label
+                  htmlFor="confirmation"
+                  style={{display:"block",fontSize:"13px",fontWeight:600,color:"var(--text)",marginBottom:"8px"}}
+                >
+                  To confirm deletion, type <strong style={{color:"var(--danger)"}}>DELETE</strong> below:
+                </label>
+                <input
+                  id="confirmation"
+                  type="text"
+                  value={confirmationText}
+                  onChange={(e) => setConfirmationText(e.target.value)}
+                  placeholder="Type DELETE MY ACCOUNT to confirm"
+                  disabled={isDeleting}
+                  style={{width:"100%",padding:"12px 14px",fontSize:"14px",color:"var(--text)",background:"var(--bg)",border:"1px solid var(--danger)",borderRadius:"var(--radius-sm)"}}
+                />
+              </div>
+
+              {error && (
+                <div style={{padding:"12px 14px",background:"var(--error-bg)",border:"1px solid var(--error)",borderRadius:"var(--radius-sm)"}}>
+                  <p style={{fontSize:"13px",color:"var(--error)",margin:0}}>{error}</p>
+                </div>
+              )}
+
+              <div style={{display:"flex",gap:"10px"}}>
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={isDeleting || confirmationText !== "DELETE"}
+                  style={{flex:1,background:"var(--danger)",color:"#fff",border:"1px solid var(--danger)",borderRadius:"var(--radius-sm)",padding:"12px 16px",fontSize:"13px",fontWeight:600,cursor:"pointer",opacity:isDeleting || confirmationText !== "DELETE" ? 0.5 : 1}}
+                >
+                  {isDeleting ? "Deleting..." : "Permanently delete account"}
+                </button>
+                <button
+                  onClick={() => {
+                    setShowConfirmation(false);
+                    setConfirmationText("");
+                    setError(null);
+                  }}
+                  disabled={isDeleting}
+                  style={{flex:1,background:"var(--surface)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--radius-sm)",padding:"12px 16px",fontSize:"13px",fontWeight:600,cursor:"pointer"}}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           )}
-
-          <div className="flex gap-3">
-            <button
-              onClick={handleDeleteAccount}
-              disabled={isDeleting || confirmationText !== "DELETE"}
-              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isDeleting ? "Deleting..." : "Permanently Delete Account"}
-            </button>
-            <button
-              onClick={() => {
-                setShowConfirmation(false);
-                setConfirmationText("");
-                setError(null);
-              }}
-              disabled={isDeleting}
-              className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Cancel
-            </button>
-          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

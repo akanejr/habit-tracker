@@ -93,7 +93,6 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
     return () => { alive = false; window.removeEventListener("online", updateOnline); window.removeEventListener("offline", updateOnline); window.clearInterval(clock); };
   }, [demo, load, userId]);
 
-  // The URL is the source of navigation history, so refresh and back/forward work.
   useEffect(() => { currentUrl.current = window.location.href; }, []);
   useEffect(() => {
     const readLocation = () => {
@@ -117,7 +116,6 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
       readLocation();
       if (restoreScrollY !== undefined) window.requestAnimationFrame(() => window.scrollTo(0, restoreScrollY));
     };
-    // Initial deep links are read only once, after hydration.
     if (!currentUrl.current) readLocation();
     window.addEventListener("popstate", handlePop);
     return () => window.removeEventListener("popstate", handlePop);
@@ -181,7 +179,6 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
     if (lock.current || (!isRetry && pending)) return;
     lock.current = true; setBusy(true); setMessage(""); setSuccess("");
     try {
-      // Persist before dispatch: a lost response or refresh can safely retry the same payload.
       sessionStorage.setItem(pendingKey(userId), JSON.stringify(cmd));
       setPending(cmd);
       if (demo) await executeDemo(cmd); else await executeCommand(client!, cmd);
@@ -191,7 +188,7 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
       if (cmd.kind === "habit_create" || cmd.kind === "habit_update") { setEdit(null); setDraftDirty(false); }
       if (cmd.kind === "habit_archive") setArchiveConfirm(null);
       if (cmd.kind === "cancel") setCancelConfirm(null);
-      setSuccess(demo ? "Saved in this browser’s simulated workspace." : "Saved.");
+      setSuccess(demo ? "Saved in this browser's simulated workspace." : "Saved.");
       try { await refresh(); } catch { setMessage("Your action was saved, but the display could not refresh. Reload to see the latest state."); }
     } catch (error) {
       const maintenance = typeof error === "object" && error !== null && "code" in error && error.code === "55000";
@@ -220,7 +217,6 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
   }
 
   const today = lagosDate(new Date(now));
-  // Every view reads this same persisted session and segment list; `now` is display interpolation only.
   const active = data.sessions.find(s => s.source === "timed" && (s.status === "running" || s.status === "paused"));
   const activeHabit = data.habits.find(h => h.id === active?.habit_id);
   const selected = data.habits.find(h => h.id === detail);
@@ -255,25 +251,154 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
   const editHabit = data.habits.find(h => h.id === edit);
   const scheduledGoals = data.goals.filter(g => g.habit_id === detail && g.effective_week !== null && g.effective_week > detailsWeek).sort((a,b) => (b.effective_week ?? "").localeCompare(a.effective_week ?? "") || Number(b.id) - Number(a.id));
   const detailBackLabel = tab[0].toUpperCase() + tab.slice(1);
+
+  // Greeting based on time of day
+  const hour = new Date(now).getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
   return <div className={`bloom-workspace theme-${theme}`}>
-    <header className="bloom-header"><Brand /><span>{demo ? "Phase 1 · interactive simulation" : "Local development · sessions"}</span>{!demo && <LogoutButton />}</header>
+    <header className="bloom-header">
+      <Brand />
+      {!demo && <LogoutButton />}
+    </header>
     <main className="bloom-main">
-      <div className="bloom-local-notice" role="note">{demo ? <><strong>Simulation only.</strong> Data and timer timestamps are stored in this browser, not a server. Goals use a simulated clock; nothing here is production-ready or synced.</> : <><strong>Bloom Habit Tracker.</strong> Your data is securely stored. <Link href="/account">Manage account</Link></>}</div>
-      <div className="bloom-actions"><button disabled={busy || offline} onClick={() => { setLoading(true); void refresh().then(() => setMessage("")).catch(() => setMessage("Could not refresh sessions. Try again when connected.")).finally(() => setLoading(false)); }}>Refresh data</button></div>
-      {offline && <p className="bloom-alert" role="status">You appear to be offline. Actions are disabled. A running timer is still running until a pause is confirmed; the displayed time is an estimate.</p>}
-      {success && <p className="bloom-success" role="status">{success}</p>}
-      {message && <p className="bloom-alert" role="alert">{message}</p>}
-      {pending && <section className="bloom-panel" aria-label="Unconfirmed action"><h2>Action needs confirmation</h2><p>The last {pending.kind} request may have succeeded. Retrying uses the same request ID and input.</p><div className="bloom-actions"><button disabled={busy || offline} onClick={() => void command(pending, true)}>Retry safely</button><button disabled={busy || offline} onClick={() => void discardPending()}>Refresh and discard retry</button></div></section>}
-      {loading ? <div className="bloom-loading-state" role="status"><p>Loading your workspace…</p></div> : !dataReady ? <section className="bloom-panel"><p>We could not load your data right now. Your information is safe — try refreshing below.</p><button onClick={() => { setLoading(true); void refresh().then(() => setMessage("")).catch(() => setMessage("Could not load sessions. Check the local database and try again.")).finally(() => setLoading(false)); }}>Try again</button></section> : <>
+      {offline && <div className="bloom-notice bloom-notice-warning" role="status">You appear to be offline. Actions are disabled until you reconnect.</div>}
+      {success && <div className="bloom-notice bloom-notice-success" role="status">{success}</div>}
+      {message && <div className="bloom-notice bloom-notice-error" role="alert">{message}</div>}
+      {pending && <section className="bloom-panel" aria-label="Unconfirmed action">
+        <h2>Action needs confirmation</h2>
+        <p>The last {pending.kind} request may have succeeded. Retrying uses the same request ID and input.</p>
+        <div style={{display:"flex",gap:"10px",marginTop:"16px"}}>
+          <button disabled={busy || offline} onClick={() => void command(pending, true)}>Retry safely</button>
+          <button disabled={busy || offline} onClick={() => void discardPending()}>Refresh and discard retry</button>
+        </div>
+      </section>}
+      {loading ? <div className="bloom-loading" role="status"><p>Loading your workspace…</p></div> : !dataReady ? <section className="bloom-panel"><p>We could not load your data right now. Your information is safe — try refreshing below.</p><button onClick={() => { setLoading(true); void refresh().then(() => setMessage("")).catch(() => setMessage("Could not load sessions. Check the local database and try again.")).finally(() => setLoading(false)); }}>Try again</button></section> : <>
       {active && showGlobalTimer && <ActiveSessionTimer session={active} habit={activeHabit} elapsed={elapsed} timerError={timerError} enabled={enabled} demo={demo} variant="panel" cancelConfirm={cancelConfirm} warningDismissed={warningDismissedFor === active.id} onToggle={() => void command({kind:active.status === "running" ? "pause" : "resume",session:active.id,request:crypto.randomUUID()})} onComplete={() => void command({kind:"complete",session:active.id,request:crypto.randomUUID()})} onRequestCancel={() => setCancelConfirm(active.id)} onCancel={() => void command({kind:"cancel",session:active.id,request:crypto.randomUUID()})} onKeepTimer={() => setCancelConfirm(null)} onContinue={() => setWarningDismissedFor(active.id)} />}
-      {!detail && tab === "today" && <><section className="bloom-heading"><p className="bloom-kicker">{friendlyDate(today)} · LAGOS</p><h1>{demoName.trim() ? `Welcome back, ${demoName.trim()}` : "Welcome back"}<span>.</span></h1><div className="bloom-daily-progress"><div className="bloom-progress-heading"><span>YOUR DAILY PROGRESS</span><strong>{progress.completed} / {progress.total} habits</strong></div><div className="bloom-progress-track" role="progressbar" aria-label="Today’s habit progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percentage}><span style={{width:`${progress.percentage}%`}} /></div><p>{progress.total > 0 ? `${progress.completed} of ${progress.total} completed today` : "Add a habit to begin tracking your day."}</p></div><button className="bloom-primary" disabled={!enabled} onClick={() => openEdit("new")}>Add a habit</button></section><section aria-labelledby="habits-title"><div className="bloom-section-heading"><div><p className="bloom-kicker">A MOMENT FOR YOU</p><h2 id="habits-title">Today’s habits <span>{activeHabits.length}</span></h2></div></div>{!activeHabits.length ? <section className="bloom-panel" style={{textAlign:"center",padding:"32px 24px"}}><p style={{fontSize:"14px",color:"var(--muted)",margin:"0 0 8px"}}>Your space is ready. Add your first habit to begin growing.</p><p style={{fontSize:"12px",color:"var(--muted)",margin:"0"}}>Every journey starts with a single step.</p></section> : <ul className="bloom-list">{activeHabits.map(h => {
-        const count = data.sessions.filter(s => s.habit_id === h.id && s.status === "completed" && s.completed_on === today).length;
-        const cardTimer = !detail && active?.habit_id === h.id ? active : null;
-        return <li className={`bloom-panel bloom-habit-card${cardTimer ? " bloom-habit-card-active" : ""}`} key={h.id}><a className="bloom-habit-card-link" href={detailsHref(tab,h.id)} aria-label={`Open details for ${h.name}`} onClick={event => { if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(tab,h.id); }} /><div className="bloom-habit-heading"><span className="bloom-habit-icon"><SproutIcon aria-hidden="true" /></span><div><h3 id={`habit-title-${h.id}`}>{h.name}</h3><p>{count} {count === 1 ? "session" : "sessions"} today · {goalLabel(h.id, weekStart(today))}{h.preferred_time ? ` · preferred ${h.preferred_time.slice(0,5)}` : ""}</p></div></div>{cardTimer && <ActiveSessionTimer session={cardTimer} habit={h} elapsed={elapsed} timerError={timerError} enabled={enabled} demo={demo} variant="card" cancelConfirm={cancelConfirm} warningDismissed={warningDismissedFor === cardTimer.id} onToggle={() => void command({kind:cardTimer.status === "running" ? "pause" : "resume",session:cardTimer.id,request:crypto.randomUUID()})} onComplete={() => void command({kind:"complete",session:cardTimer.id,request:crypto.randomUUID()})} onRequestCancel={() => setCancelConfirm(cardTimer.id)} onCancel={() => void command({kind:"cancel",session:cardTimer.id,request:crypto.randomUUID()})} onKeepTimer={() => setCancelConfirm(null)} onContinue={() => setWarningDismissedFor(cardTimer.id)} />}<div className="bloom-actions bloom-habit-actions">{!cardTimer && <button aria-describedby={active ? `habit-title-${h.id} timer-state-${active.id}` : `habit-title-${h.id}`} title={active ? `A timer for ${activeHabit?.name ?? "another habit"} is already ${active.status}.` : undefined} className="bloom-primary" disabled={!enabled || Boolean(active)} onClick={() => void command({kind:"start",habit:h.id,request:crypto.randomUUID()})}>Start timer</button>}<button aria-describedby={`habit-title-${h.id}`} disabled={!enabled} onClick={() => openQuick(h.id)}>Quick Log</button><button aria-describedby={`habit-title-${h.id}`} onClick={() => navigate(tab, h.id)}>Details</button></div></li>;
-      })}</ul>}</section></>}
-      {!detail && tab === "progress" && <section><p className="bloom-kicker">MONDAY–SUNDAY · LAGOS</p><h1>Progress</h1><div className="bloom-actions"><button onClick={() => setWeek(addDays(week,-7))}>Previous week</button><strong>{week} to {addDays(week,6)}</strong><button disabled={week >= weekStart(today)} onClick={() => setWeek(addDays(week,7))}>Next week</button></div><p>{demo ? "Goals below are simulated; changes begin next full Lagos week." : "Weekly session goals help you track consistent progress."}</p><ul className="bloom-list">{data.habits.map(h => { let goal: ReturnType<typeof goalForWeek> = {kind:"unconfirmed"}; let unresolved = false; try { goal = goalForWeek(data.goals,h.id,week); } catch { unresolved = true; } const report = weeklySummary(data.sessions,h.id,week,goal); return <li className="bloom-panel" key={h.id}><h2 className="bloom-report-habit"><button className="bloom-link" onClick={() => navigate(tab, h.id)}>{h.name}</button>{!h.is_active && " · archived"}</h2><p>{report.sessions} {report.sessions === 1 ? "session" : "sessions"} · {report.activeDays} active {report.activeDays === 1 ? "day" : "days"}</p><p>{unresolved ? "Goal schedule pending; counts remain available." : goal.kind === "target" ? `Weekly target: ${sessionCountLabel(goal.value)}${report.achieved ? " · achieved" : ""}` : goal.kind === "none" ? "No weekly target confirmed" : "Weekly goal not confirmed"}</p><p>Total time invested: {report.measuredMs === null && report.estimatedMs === null ? "none recorded" : duration((report.measuredMs ?? 0) + (report.estimatedMs ?? 0))}</p><p>Measured: {report.measuredMs === null ? "none recorded" : duration(report.measuredMs)} · Estimated: {report.estimatedMs === null ? "none recorded" : duration(report.estimatedMs)} · Unknown duration: {report.unknownDurationSessions}</p></li>; })}</ul>{data.habits.length === 0 && <p>No habits to report yet.</p>}</section>}
-      {!detail && tab === "settings" && <section><p className="bloom-kicker">YOUR PREFERENCES</p><h1>Settings</h1><label>Theme <select value={theme} onChange={e => { const value = e.target.value as typeof theme; setTheme(value); try { localStorage.setItem("bloom.local.theme",value); } catch { setMessage("Theme preference could not be saved in this browser."); } }}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>{demo && <div className="bloom-panel bloom-form"><h2>Simulated profile</h2><form onSubmit={e => { e.preventDefault(); try { localStorage.setItem("bloom.phase1.profile", profileDraft.trim()); setDemoName(profileDraft.trim()); setProfileDraft(profileDraft.trim()); setSuccess("Simulated profile saved in this browser."); } catch { setMessage("Could not save the simulated profile."); } }}><label>Display name <input maxLength={80} value={profileDraft} onChange={e => setProfileDraft(e.target.value)} /></label><button type="submit">Save profile</button></form><p>This does not update a real account.</p></div>}{demo && <div className="bloom-panel"><h2>Demo data</h2><p>This workspace is simulated and kept only in this browser.</p><button disabled={!enabled} onClick={() => { if (window.confirm("Erase all simulated data in this browser?")) { resetDemo(); setDemoName(""); setProfileDraft(""); sessionStorage.removeItem(pendingKey(userId)); setPending(null); void refresh(); setSuccess("Simulated data cleared."); } }}>Reset simulated data</button></div>}<div className="bloom-panel"><h2>Account management</h2>{demo ? <><p>Account management is not available in simulation mode.</p><button disabled>Account unavailable</button></> : <><p>View your account details, manage your profile, or permanently delete your account and all associated data.</p><Link href="/account" className="bloom-primary" style={{display: "inline-block", textDecoration: "none"}}>Manage account</Link></>}</div></section>}
-      {detail && !selected && <section className="bloom-detail-page bloom-panel" aria-labelledby="detail-title"><div className="bloom-detail-topbar"><button type="button" className="bloom-back-button" onClick={closeDetails}><span aria-hidden="true">←</span> Back to {detailBackLabel}</button><p className="bloom-kicker">HABIT DETAILS · LAGOS</p></div><h1 id="detail-title" tabIndex={-1}>Habit not found</h1><p>This habit is not available in this workspace.</p></section>}
+      {!detail && tab === "today" && <>
+        <section className="bloom-welcome">
+          <p className="bloom-kicker">{friendlyDate(today)}<span style={{marginLeft:"8px",fontSize:"10px",fontWeight:600,letterSpacing:"0.08em"}}>LAGOS</span></p>
+          <h1 className="bloom-welcome-greeting">{greeting}{demoName.trim() ? `, ${demoName.trim()}` : ""}<em>.</em></h1>
+          <div className="bloom-progress-card">
+            <div className="bloom-progress-header">
+              <div>
+                <p className="bloom-kicker">Daily progress</p>
+                <p className="bloom-progress-count">{progress.completed}<span style={{fontSize:"20px",color:"var(--text-secondary)",fontWeight:300}}> / {progress.total}</span></p>
+              </div>
+              <div className="bloom-progress-icon"><SproutIcon aria-hidden="true" /></div>
+            </div>
+            <div className="bloom-progress-track" role="progressbar" aria-label="Today's habit progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percentage}>
+              <span style={{width:`${progress.percentage}%`}} />
+            </div>
+            <p className="bloom-progress-label">{progress.total > 0 ? `${progress.completed} of ${progress.total} habits completed today` : "Add a habit to begin tracking your day"}</p>
+          </div>
+          <button className="bloom-primary" disabled={!enabled} onClick={() => openEdit("new")} style={{width:"100%",marginTop:"16px",minHeight:"48px",fontSize:"14px"}}>Add a habit</button>
+        </section>
+        <section className="bloom-section" aria-labelledby="habits-title">
+          <div className="bloom-section-header">
+            <div>
+              <p className="bloom-kicker">Your habits</p>
+              <h2 id="habits-title">{"Today\u2019s habits"} <span className="bloom-section-count">{activeHabits.length}</span></h2>
+            </div>
+          </div>
+          {!activeHabits.length ? <div className="bloom-empty">
+            <div className="bloom-empty-icon"><SproutIcon aria-hidden="true" /></div>
+            <h3>Your space is ready</h3>
+            <p>Add your first habit to begin growing. Every journey starts with a single step.</p>
+          </div> : <ul className="bloom-habit-list">{activeHabits.map(h => {
+            const count = data.sessions.filter(s => s.habit_id === h.id && s.status === "completed" && s.completed_on === today).length;
+            const cardTimer = !detail && active?.habit_id === h.id ? active : null;
+            return <li className={`bloom-habit-card${cardTimer ? " bloom-habit-card-active" : ""}`} key={h.id}>
+              <a className="bloom-habit-card-link" href={detailsHref(tab,h.id)} aria-label={`Open details for ${h.name}`} onClick={event => { if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(tab,h.id); }} />
+              <div className="bloom-habit-identity">
+                <div className="bloom-habit-icon-wrap"><SproutIcon aria-hidden="true" /></div>
+                <div className="bloom-habit-info">
+                  <h3 id={`habit-title-${h.id}`}>{h.name}</h3>
+                  <p className="bloom-habit-meta">{count} {count === 1 ? "session" : "sessions"} today · {goalLabel(h.id, weekStart(today))}{h.preferred_time ? ` · preferred ${h.preferred_time.slice(0,5)}` : ""}</p>
+                </div>
+              </div>
+              {cardTimer && <ActiveSessionTimer session={cardTimer} habit={h} elapsed={elapsed} timerError={timerError} enabled={enabled} demo={demo} variant="card" cancelConfirm={cancelConfirm} warningDismissed={warningDismissedFor === cardTimer.id} onToggle={() => void command({kind:cardTimer.status === "running" ? "pause" : "resume",session:cardTimer.id,request:crypto.randomUUID()})} onComplete={() => void command({kind:"complete",session:cardTimer.id,request:crypto.randomUUID()})} onRequestCancel={() => setCancelConfirm(cardTimer.id)} onCancel={() => void command({kind:"cancel",session:cardTimer.id,request:crypto.randomUUID()})} onKeepTimer={() => setCancelConfirm(null)} onContinue={() => setWarningDismissedFor(cardTimer.id)} />}
+              <div className="bloom-habit-actions">
+                {!cardTimer && <button aria-describedby={active ? `habit-title-${h.id} timer-state-${active.id}` : `habit-title-${h.id}`} title={active ? `A timer for ${activeHabit?.name ?? "another habit"} is already ${active.status}.` : undefined} className="bloom-primary" disabled={!enabled || Boolean(active)} onClick={() => void command({kind:"start",habit:h.id,request:crypto.randomUUID()})}>Start timer</button>}
+                <button aria-describedby={`habit-title-${h.id}`} disabled={!enabled} onClick={() => openQuick(h.id)}>Quick Log</button>
+                <button aria-describedby={`habit-title-${h.id}`} onClick={() => navigate(tab, h.id)}>Details</button>
+              </div>
+            </li>;
+          })}</ul>}
+        </section>
+      </>}
+      {!detail && tab === "progress" && <section>
+        <p className="bloom-kicker">Monday–Sunday · Lagos</p>
+        <h1>Progress</h1>
+        <div className="bloom-progress-nav">
+          <button onClick={() => setWeek(addDays(week,-7))}>← Previous</button>
+          <strong>{week} to {addDays(week,6)}</strong>
+          <button disabled={week >= weekStart(today)} onClick={() => setWeek(addDays(week,7))}>Next →</button>
+        </div>
+        <p style={{color:"var(--text-secondary)",fontSize:"14px",margin:"16px 0"}}>{demo ? "Goals below are simulated; changes begin next full Lagos week." : "Weekly session goals help you track consistent progress."}</p>
+        <ul className="bloom-report-list">{data.habits.map(h => { let goal: ReturnType<typeof goalForWeek> = {kind:"unconfirmed"}; let unresolved = false; try { goal = goalForWeek(data.goals,h.id,week); } catch { unresolved = true; } const report = weeklySummary(data.sessions,h.id,week,goal); return <li className="bloom-panel" key={h.id}>
+          <h2 className="bloom-report-habit"><button className="bloom-link-btn" onClick={() => navigate(tab, h.id)}>{h.name}</button>{!h.is_active && " · archived"}</h2>
+          <p>{report.sessions} {report.sessions === 1 ? "session" : "sessions"} · {report.activeDays} active {report.activeDays === 1 ? "day" : "days"}</p>
+          <p>{unresolved ? "Goal schedule pending; counts remain available." : goal.kind === "target" ? `Weekly target: ${sessionCountLabel(goal.value)}${report.achieved ? " · achieved" : ""}` : goal.kind === "none" ? "No weekly target confirmed" : "Weekly goal not confirmed"}</p>
+          <p>Total time invested: {report.measuredMs === null && report.estimatedMs === null ? "none recorded" : duration((report.measuredMs ?? 0) + (report.estimatedMs ?? 0))}</p>
+          <p style={{fontSize:"12px",color:"var(--text-muted)"}}>Measured: {report.measuredMs === null ? "none recorded" : duration(report.measuredMs)} · Estimated: {report.estimatedMs === null ? "none recorded" : duration(report.estimatedMs)} · Unknown: {report.unknownDurationSessions}</p>
+        </li>; })}</ul>
+        {data.habits.length === 0 && <div className="bloom-empty"><p>No habits to report yet.</p></div>}
+      </section>}
+      {!detail && tab === "settings" && <section>
+        <p className="bloom-kicker">Your preferences</p>
+        <h1>Settings</h1>
+        <div className="bloom-settings-section">
+          <h2>Appearance</h2>
+          <div className="bloom-panel">
+            <label style={{display:"flex",alignItems:"center",justifyContent:"space-between",margin:0}}>
+              <span>Theme</span>
+              <select className="bloom-theme-select" value={theme} onChange={e => { const value = e.target.value as typeof theme; setTheme(value); try { localStorage.setItem("bloom.local.theme",value); } catch { setMessage("Theme preference could not be saved in this browser."); } }}>
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        {demo && <div className="bloom-settings-section">
+          <h2>Simulated profile</h2>
+          <div className="bloom-form">
+            <p style={{fontSize:"13px",color:"var(--text-secondary)",marginBottom:"16px"}}>This does not update a real account.</p>
+            <form onSubmit={e => { e.preventDefault(); try { localStorage.setItem("bloom.phase1.profile", profileDraft.trim()); setDemoName(profileDraft.trim()); setProfileDraft(profileDraft.trim()); setSuccess("Simulated profile saved in this browser."); } catch { setMessage("Could not save the simulated profile."); } }}>
+              <label>Display name <input maxLength={80} value={profileDraft} onChange={e => setProfileDraft(e.target.value)} /></label>
+              <div className="bloom-form-actions"><button type="submit">Save profile</button></div>
+            </form>
+          </div>
+        </div>}
+        {demo && <div className="bloom-settings-section">
+          <h2>Demo data</h2>
+          <div className="bloom-panel">
+            <p>This workspace is simulated and kept only in this browser.</p>
+            <button disabled={!enabled} onClick={() => { if (window.confirm("Erase all simulated data in this browser?")) { resetDemo(); setDemoName(""); setProfileDraft(""); sessionStorage.removeItem(pendingKey(userId)); setPending(null); void refresh(); setSuccess("Simulated data cleared."); } }} style={{marginTop:"12px"}}>Reset simulated data</button>
+          </div>
+        </div>}
+        <div className="bloom-settings-section">
+          <h2>Account</h2>
+          <div className="bloom-panel">
+            {demo ? <>
+              <p>Account management is not available in simulation mode.</p>
+              <button disabled style={{marginTop:"12px"}}>Account unavailable</button>
+            </> : <>
+              <p>View your account details, manage your profile, or permanently delete your account and all associated data.</p>
+              <Link href="/account" className="bloom-primary" style={{display:"inline-flex",textDecoration:"none",marginTop:"12px",minHeight:"44px",padding:"12px 24px"}}>Manage account</Link>
+            </>}
+          </div>
+        </div>
+      </section>}
+      {detail && !selected && <section className="bloom-detail-page bloom-panel" aria-labelledby="detail-title">
+        <div className="bloom-detail-topbar">
+          <button type="button" className="bloom-back-button" onClick={closeDetails}><span aria-hidden="true">←</span> Back to {detailBackLabel}</button>
+          <p className="bloom-kicker">Habit details · Lagos</p>
+        </div>
+        <h1 id="detail-title" tabIndex={-1}>Habit not found</h1>
+        <p style={{color:"var(--text-secondary)"}}>This habit is not available in this workspace.</p>
+      </section>}
       {detail && selected && <HabitDetailsScreen
         habit={selected}
         backLabel={detailBackLabel}
@@ -311,7 +436,19 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
       </>}
       {goalEdit && <GoalForm key={goalEdit} habit={data.habits.find(h => h.id === goalEdit)} disabled={!enabled} onClose={() => closeDraft(() => setGoalEdit(null))} onDirty={() => setDraftDirty(true)} onSubmit={target => void command({kind:"goal",request:crypto.randomUUID(),habit:goalEdit,target})} />}
       {quick && <QuickForm key={quick} habit={data.habits.find(h => h.id === quick)} today={today} disabled={!enabled} onClose={() => closeDraft(() => setQuick(null))} onDirty={() => setDraftDirty(true)} onSubmit={(date, estimatedMs, note) => void command({kind:"quick",request:crypto.randomUUID(),habit:quick,date,estimatedMs,note})} />}
-      {edit && <section key={edit} className="bloom-panel bloom-form" aria-labelledby="edit-title"><h2 id="edit-title" tabIndex={-1}>{edit === "new" ? "Create a habit" : "Edit habit"}</h2><form onChange={() => setDraftDirty(true)} onSubmit={event => void saveHabit(event)}><label>Name <input name="name" disabled={!enabled} required maxLength={120} defaultValue={editHabit?.name ?? ""} /></label><label>Description <textarea name="description" disabled={!enabled} maxLength={500} defaultValue={editHabit?.description ?? ""} /></label><label>Preferred time in Lagos <input name="preferred_time" disabled={!enabled} type="time" defaultValue={editHabit?.preferred_time?.slice(0,5) ?? ""} /></label><p>{demo ? "After creating a habit, open its details to confirm a weekly session goal." : "Weekly session goal selection is not available in this local build."}</p><div className="bloom-actions"><button className="bloom-primary" disabled={!enabled} type="submit">Save habit</button><button type="button" onClick={() => closeDraft(() => setEdit(null))}>Cancel</button></div></form></section>}
+      {edit && <section key={edit} className="bloom-form" aria-labelledby="edit-title">
+        <h2 id="edit-title" tabIndex={-1}>{edit === "new" ? "Create a habit" : "Edit habit"}</h2>
+        <form onChange={() => setDraftDirty(true)} onSubmit={event => void saveHabit(event)}>
+          <label>Name <input name="name" disabled={!enabled} required maxLength={120} defaultValue={editHabit?.name ?? ""} /></label>
+          <label>Description <textarea name="description" disabled={!enabled} maxLength={500} defaultValue={editHabit?.description ?? ""} /></label>
+          <label>Preferred time in Lagos <input name="preferred_time" disabled={!enabled} type="time" defaultValue={editHabit?.preferred_time?.slice(0,5) ?? ""} /></label>
+          <p style={{fontSize:"13px",color:"var(--text-secondary)",margin:"16px 0"}}>{demo ? "After creating a habit, open its details to confirm a weekly session goal." : "Weekly session goal selection is not available in this local build."}</p>
+          <div className="bloom-form-actions">
+            <button className="bloom-primary" disabled={!enabled} type="submit">Save habit</button>
+            <button type="button" onClick={() => closeDraft(() => setEdit(null))}>Cancel</button>
+          </div>
+        </form>
+      </section>}
     </main>
     <nav className="bloom-nav" aria-label="Main navigation">{(["today","progress","settings"] as const).map(t => { const Icon = t === "today" ? CalendarIcon : t === "progress" ? ChartIcon : SettingsIcon; return <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => navigate(t)}><Icon aria-hidden="true" /><span>{t[0].toUpperCase()+t.slice(1)}</span></button>; })}</nav>
   </div>;
@@ -335,23 +472,30 @@ type ActiveSessionTimerProps = {
   onContinue: () => void;
 };
 
-/** Both placements render the same loaded session; this component owns no timer state or clock. */
 function ActiveSessionTimer({ session, habit, elapsed, timerError, enabled, demo, variant, cancelConfirm, warningDismissed, onToggle, onComplete, onRequestCancel, onCancel, onKeepTimer, onContinue }: ActiveSessionTimerProps) {
   const running = session.status === "running";
   const stateId = `timer-state-${session.id}`;
   return <section className={`bloom-timer${variant === "card" ? " bloom-card-timer" : ""}`} aria-label={`Current timer for ${habit?.name ?? "habit"}`}>
-    <div className="bloom-timer-heading">
-      <div className="bloom-timer-copy">
-        <p id={stateId} className="bloom-kicker">YOUR TIMER · {session.status.toUpperCase()}</p>
-        <p className={`bloom-timer-state${running ? " is-running" : " is-paused"}`}><span className="bloom-timer-indicator" aria-hidden="true" />{running ? "Timer running" : "Timer paused"}</p>
-        {variant === "panel" && <h2>{habit?.name ?? "Habit"}{habit && !habit.is_active ? " · archived" : ""}</h2>}
+    <div className="bloom-timer-header">
+      <div className="bloom-timer-label">
+        <p className="bloom-kicker">Your timer · {session.status}</p>
+        <p id={stateId} className="bloom-timer-status"><span className={`bloom-timer-dot${running ? " is-running" : " is-paused"}`} aria-hidden="true" />{running ? "Timer running" : "Timer paused"}</p>
+        {variant === "panel" && <h2 style={{marginTop:"8px",fontSize:"18px"}}>{habit?.name ?? "Habit"}{habit && !habit.is_active ? " · archived" : ""}</h2>}
       </div>
-      {timerError ? <p role="alert">Timer state is inconsistent. Refresh before taking action.</p> : <p className="bloom-clock" role="timer" aria-live="off" aria-label={`Elapsed time ${duration(elapsed)}`}>{duration(elapsed)}</p>}
+      {timerError ? <p role="alert" style={{color:"var(--error)"}}>Timer state is inconsistent. Refresh before taking action.</p> : <p className="bloom-timer-display" role="timer" aria-live="off" aria-label={`Elapsed time ${duration(elapsed)}`}>{duration(elapsed)}</p>}
     </div>
-    <p className="bloom-timer-note">{demo ? "Simulated timer: this browser’s clock records the time." : "Elapsed display is an estimate. The server records the final time."}</p>
-    {elapsed >= FOUR_HOURS_MS && !warningDismissed && <div className="bloom-warning" role="status">This timer has run for four hours or more. It will keep running until you pause, complete or cancel it. <button type="button" onClick={onContinue}>Continue timer</button></div>}
-    <div className="bloom-actions bloom-timer-actions"><button type="button" disabled={!enabled || timerError} onClick={onToggle}>{running ? "Pause" : "Resume"}</button><button type="button" className="bloom-primary" disabled={!enabled || timerError} onClick={onComplete}>Complete</button><button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onRequestCancel}>Cancel timer</button></div>
-    {cancelConfirm === session.id && <div className="bloom-confirm bloom-cancel-confirm" role="group" aria-labelledby={`cancel-prompt-${session.id}`}><p id={`cancel-prompt-${session.id}`} role="alert">Cancel this timer without recording a completed session?</p><button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onCancel}>Yes, cancel timer</button> <button type="button" onClick={onKeepTimer}>Keep timer</button></div>}
+    <p className="bloom-timer-note">{demo ? "Simulated timer: this browser's clock records the time." : "Elapsed display is an estimate. The server records the final time."}</p>
+    {elapsed >= FOUR_HOURS_MS && !warningDismissed && <div className="bloom-notice bloom-notice-warning" role="status" style={{marginTop:"12px"}}>This timer has run for four hours or more. It will keep running until you pause, complete or cancel it. <button type="button" onClick={onContinue} style={{marginTop:"8px"}}>Continue timer</button></div>}
+    <div className="bloom-timer-actions">
+      <button type="button" disabled={!enabled || timerError} onClick={onToggle}>{running ? "Pause" : "Resume"}</button>
+      <button type="button" className="bloom-primary" disabled={!enabled || timerError} onClick={onComplete}>Complete</button>
+      <button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onRequestCancel}>Cancel timer</button>
+    </div>
+    {cancelConfirm === session.id && <div className="bloom-confirm" role="group" aria-labelledby={`cancel-prompt-${session.id}`}>
+      <p id={`cancel-prompt-${session.id}`} role="alert">Cancel this timer without recording a completed session?</p>
+      <button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onCancel}>Yes, cancel timer</button>
+      <button type="button" onClick={onKeepTimer}>Keep timer</button>
+    </div>}
   </section>;
 }
 
@@ -398,58 +542,81 @@ function HabitDetailsScreen({ habit, backLabel, demo, enabled, currentWeek, goal
     ? `A timer for ${activeTimerHabit?.name ?? "another habit"} is already ${activeTimerStatus ?? "active"}. Complete or cancel it before starting another.`
     : !habit.is_active ? "Archived habits cannot start a new timer." : undefined;
   return <section className="bloom-detail-page" aria-labelledby="detail-title">
-    <div className="bloom-detail-topbar"><button type="button" className="bloom-back-button" onClick={onBack}><span aria-hidden="true">←</span> Back to {backLabel}</button><span className="bloom-kicker">HABIT DETAILS · LAGOS</span></div>
+    <div className="bloom-detail-topbar">
+      <button type="button" className="bloom-back-button" onClick={onBack}><span aria-hidden="true">←</span> Back to {backLabel}</button>
+      <span className="bloom-kicker">Habit details · Lagos</span>
+    </div>
     <header className="bloom-detail-hero">
-      <p className="bloom-kicker">{habit.is_active ? "ACTIVE HABIT" : "ARCHIVED HABIT"}</p>
+      <p className="bloom-kicker">{habit.is_active ? "Active habit" : "Archived habit"}</p>
       <h1 id="detail-title" tabIndex={-1}>{habit.name}</h1>
       <p className="bloom-detail-description">{habit.description || "No description added yet."}</p>
       <p className="bloom-detail-meta">Preferred time: {habit.preferred_time?.slice(0,5) ?? "not set"} · {demo ? "Goals and session timestamps are simulated" : "Session timestamps are recorded in Lagos time"}</p>
     </header>
     {timer}
-    <div className="bloom-detail-main-grid">
-      <section className="bloom-panel bloom-detail-goal" aria-labelledby="detail-goal-title">
-        <p className="bloom-kicker">LAGOS WEEK · {currentWeek}–{addDays(currentWeek,6)}</p>
-        <h2 id="detail-goal-title">Weekly session goal</h2>
-        {goalPending && <p role="status">Goal schedule pending; completed-session counts remain available.</p>}
+    <div className="bloom-detail-grid">
+      <section className="bloom-panel" aria-labelledby="detail-goal-title">
+        <p className="bloom-kicker">Lagos week · {currentWeek}–{addDays(currentWeek,6)}</p>
+        <h2 id="detail-goal-title" style={{marginTop:"8px"}}>Weekly session goal</h2>
+        {goalPending && <p style={{color:"var(--text-muted)",marginTop:"12px"}}>Goal schedule pending; completed-session counts remain available.</p>}
         {!goalPending && goal.kind === "target" && <>
-          <p>Weekly target: {goal.value} completed {goal.value === 1 ? "session" : "sessions"}.</p>
-          <div className="bloom-detail-progress-heading"><span>Current progress</span><strong>{weekSummary.sessions} / {goal.value} {goal.value === 1 ? "session" : "sessions"}</strong></div>
-          <div className="bloom-progress-track bloom-detail-progress-track" role="progressbar" aria-label={`Weekly session goal for ${habit.name}`} aria-valuemin={0} aria-valuemax={goal.value} aria-valuenow={targetProgress} aria-valuetext={`${targetProgress} of ${goal.value} ${goal.value === 1 ? "session" : "sessions"} completed`}><span style={{width:`${progressPercent}%`}} /></div>
+          <div className="bloom-goal-progress">
+            <div className="bloom-goal-bar"><span>Current progress</span><strong>{weekSummary.sessions} / {goal.value} {goal.value === 1 ? "session" : "sessions"}</strong></div>
+            <div className="bloom-goal-track" role="progressbar" aria-label={`Weekly session goal for ${habit.name}`} aria-valuemin={0} aria-valuemax={goal.value} aria-valuenow={targetProgress} aria-valuetext={`${targetProgress} of ${goal.value} ${goal.value === 1 ? "session" : "sessions"} completed`}><span style={{width:`${progressPercent}%`}} /></div>
+          </div>
         </>}
-        {!goalPending && goal.kind === "none" && <p>No weekly target confirmed.</p>}
-        {!goalPending && goal.kind === "unconfirmed" && <p>Weekly goal not confirmed.</p>}
-        <p className="bloom-detail-week-count">This week: {weekSummary.sessions} completed {weekSummary.sessions === 1 ? "session" : "sessions"} · {weekSummary.activeDays} active {weekSummary.activeDays === 1 ? "day" : "days"}.</p>
-        {scheduledGoals.length > 0 && <p className="bloom-detail-scheduled">Next confirmed change: from {scheduledGoals[0].effective_week}, {scheduledGoals[0].weekly_session_target === null ? "No weekly target" : `${sessionCountLabel(scheduledGoals[0].weekly_session_target)} per week`}.</p>}
-        {habit.is_active && <button type="button" disabled={!enabled} onClick={onSetGoal}>Set weekly session goal</button>}
+        {!goalPending && goal.kind === "none" && <p style={{color:"var(--text-secondary)",marginTop:"12px"}}>No weekly target confirmed.</p>}
+        {!goalPending && goal.kind === "unconfirmed" && <p style={{color:"var(--text-secondary)",marginTop:"12px"}}>Weekly goal not confirmed.</p>}
+        <p style={{fontWeight:"600",marginTop:"12px",color:"var(--text)"}}>This week: {weekSummary.sessions} completed {weekSummary.sessions === 1 ? "session" : "sessions"} · {weekSummary.activeDays} active {weekSummary.activeDays === 1 ? "day" : "days"}.</p>
+        {scheduledGoals.length > 0 && <p style={{fontSize:"12px",color:"var(--text-muted)",marginTop:"8px",paddingTop:"8px",borderTop:"1px solid var(--border)"}}>Next confirmed change: from {scheduledGoals[0].effective_week}, {scheduledGoals[0].weekly_session_target === null ? "No weekly target" : `${sessionCountLabel(scheduledGoals[0].weekly_session_target)} per week`}.</p>}
+        {habit.is_active && <button type="button" disabled={!enabled} onClick={onSetGoal} style={{marginTop:"16px",width:"100%"}}>Set weekly session goal</button>}
       </section>
-      <section className="bloom-panel bloom-detail-actions-panel" aria-labelledby="detail-actions-title">
-        <p className="bloom-kicker">YOUR NEXT STEP</p>
-        <h2 id="detail-actions-title">Habit actions</h2>
-        {hasActiveTimer && <p id="detail-active-timer-note">A {activeTimerStatus ?? "active"} timer is already in progress{activeTimerHabit?.name ? ` for ${activeTimerHabit.name}` : ""}. Use its controls above; a second timer is blocked.</p>}
-        <div className="bloom-actions bloom-detail-actions">
+      <section className="bloom-panel" aria-labelledby="detail-actions-title">
+        <p className="bloom-kicker">Your next step</p>
+        <h2 id="detail-actions-title" style={{marginTop:"8px"}}>Habit actions</h2>
+        {hasActiveTimer && <p id="detail-active-timer-note" style={{fontSize:"13px",color:"var(--text-secondary)",marginTop:"12px"}}>A {activeTimerStatus ?? "active"} timer is already in progress{activeTimerHabit?.name ? ` for ${activeTimerHabit.name}` : ""}. Use its controls above; a second timer is blocked.</p>}
+        <div className="bloom-detail-actions">
           <button type="button" className="bloom-primary" aria-describedby={hasActiveTimer && activeTimerId ? `timer-state-${activeTimerId}` : undefined} title={startReason} disabled={!enabled || !habit.is_active || hasActiveTimer} onClick={onStartTimer}>Start Timer</button>
           <button type="button" disabled={!enabled || !habit.is_active} onClick={onQuickLog}>Quick Log</button>
           {habit.is_active && <button type="button" disabled={!enabled} onClick={onEdit}>Edit Habit</button>}
           {habit.is_active && <button type="button" className="bloom-secondary" disabled={!enabled} onClick={onArchive}>Archive Habit</button>}
         </div>
-        {!habit.is_active && <p>This habit is archived. It can no longer start new sessions; its history is preserved.</p>}
-        {archiveConfirm && <div className="bloom-confirm bloom-detail-archive-confirm" role="group" aria-labelledby={`archive-prompt-${habit.id}`}><p id={`archive-prompt-${habit.id}`} role="alert">Archive {habit.name}? Its history remains, and an existing timer may still be completed or cancelled.</p><button type="button" className="bloom-secondary" disabled={!enabled} onClick={onConfirmArchive}>Yes, archive habit</button><button type="button" onClick={onKeepArchive}>Keep habit</button></div>}
+        {!habit.is_active && <p style={{fontSize:"13px",color:"var(--text-secondary)",marginTop:"12px"}}>This habit is archived. It can no longer start new sessions; its history is preserved.</p>}
+        {archiveConfirm && <div className="bloom-confirm" role="group" aria-labelledby={`archive-prompt-${habit.id}`}>
+          <p id={`archive-prompt-${habit.id}`} role="alert">Archive {habit.name}? Its history remains, and an existing timer may still be completed or cancelled.</p>
+          <button type="button" className="bloom-secondary" disabled={!enabled} onClick={onConfirmArchive}>Yes, archive habit</button>
+          <button type="button" onClick={onKeepArchive}>Keep habit</button>
+        </div>}
       </section>
     </div>
-    <section className="bloom-detail-summary" aria-labelledby="detail-summary-title">
-      <div className="bloom-section-heading"><div><p className="bloom-kicker">ALL-TIME OVERVIEW</p><h2 id="detail-summary-title">Your progress</h2></div></div>
-      <div className="bloom-detail-summary-grid">
-        <article className="bloom-panel bloom-detail-stat"><span>Completed sessions</span><strong>{completedSessionCount}</strong><small>All time · cancelled sessions excluded</small></article>
-        <article className="bloom-panel bloom-detail-stat"><span>Active days</span><strong>{activeDayCount}</strong><small>Distinct Lagos completion dates</small></article>
-        <article className="bloom-panel bloom-detail-stat bloom-detail-time-stat"><span>Total time invested</span><strong>{hasKnownTime ? duration((measuredMs ?? 0) + (estimatedMs ?? 0)) : "none recorded"}</strong><small>Measured: {measuredMs === null ? "none recorded" : duration(measuredMs)} · Estimated: {estimatedMs === null ? "none recorded" : duration(estimatedMs)} · Unknown duration: {unknownDurationCount}</small></article>
+    <section aria-labelledby="detail-summary-title">
+      <div className="bloom-section-header" style={{marginTop:"32px",marginBottom:"16px"}}>
+        <div>
+          <p className="bloom-kicker">All-time overview</p>
+          <h2 id="detail-summary-title">Your progress</h2>
+        </div>
+      </div>
+      <div className="bloom-stats-grid">
+        <article className="bloom-stat"><span className="bloom-stat-label">Completed sessions</span><strong className="bloom-stat-value">{completedSessionCount}</strong><small className="bloom-stat-note">All time · cancelled sessions excluded</small></article>
+        <article className="bloom-stat"><span className="bloom-stat-label">Active days</span><strong className="bloom-stat-value">{activeDayCount}</strong><small className="bloom-stat-note">Distinct Lagos completion dates</small></article>
+        <article className="bloom-stat"><span className="bloom-stat-label">Total time invested</span><strong className="bloom-stat-value">{hasKnownTime ? duration((measuredMs ?? 0) + (estimatedMs ?? 0)) : "none recorded"}</strong><small className="bloom-stat-note">Measured: {measuredMs === null ? "none recorded" : duration(measuredMs)} · Estimated: {estimatedMs === null ? "none recorded" : duration(estimatedMs)} · Unknown: {unknownDurationCount}</small></article>
       </div>
     </section>
-    <section className="bloom-panel bloom-detail-history" aria-labelledby="detail-history-title">
-      <div className="bloom-actions bloom-spread"><div><p className="bloom-kicker">YOUR JOURNEY</p><h2 id="detail-history-title">Session history</h2></div><span>{completedSessionCount} completed</span></div>
-      {!history.length ? <p>No completed sessions yet.</p> : <ol className="bloom-history">{history.map(session => <li key={session.id}><strong>{session.completed_on ?? "Completion date unavailable"}</strong> · {session.source === "legacy" ? "Imported" : session.source === "quick" ? "Quick Log" : "Timed"} · {session.duration_ms !== null ? `${duration(session.duration_ms)} measured` : session.estimated_ms !== null ? `${duration(session.estimated_ms)} estimated` : "duration unknown"}<p>Recorded {new Date(session.created_at).toLocaleString("en-GB",{timeZone:"Africa/Lagos"})} Lagos{allVersions.find(v => v.id === session.completion_version_id) ? ` · known name: ${allVersions.find(v => v.id === session.completion_version_id)!.name}` : ""}</p>{session.note && <p>{session.note}</p>}</li>)}</ol>}
+    <section className="bloom-panel" aria-labelledby="detail-history-title" style={{marginTop:"24px"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:"16px"}}>
+        <div>
+          <p className="bloom-kicker">Your journey</p>
+          <h2 id="detail-history-title">Session history</h2>
+        </div>
+        <span style={{fontSize:"13px",color:"var(--text-secondary)"}}>{completedSessionCount} completed</span>
+      </div>
+      {!history.length ? <p style={{color:"var(--text-muted)"}}>No completed sessions yet.</p> : <ol className="bloom-history">{history.map(session => <li key={session.id}>
+        <strong>{session.completed_on ?? "Completion date unavailable"}</strong> · {session.source === "legacy" ? "Imported" : session.source === "quick" ? "Quick Log" : "Timed"} · {session.duration_ms !== null ? `${duration(session.duration_ms)} measured` : session.estimated_ms !== null ? `${duration(session.estimated_ms)} estimated` : "duration unknown"}
+        <p>Recorded {new Date(session.created_at).toLocaleString("en-GB",{timeZone:"Africa/Lagos"})} Lagos{allVersions.find(v => v.id === session.completion_version_id) ? ` · known name: ${allVersions.find(v => v.id === session.completion_version_id)!.name}` : ""}</p>
+        {session.note && <p>{session.note}</p>}
+      </li>)}</ol>}
     </section>
-    {demo && <details className="bloom-panel bloom-detail-history-details"><summary>Simulated goal history</summary>{goalHistory.length ? <ol className="bloom-history">{goalHistory.slice().reverse().map(g => <li key={g.id}>From {g.effective_week ?? "pending"}: {g.weekly_session_target === null ? "No weekly target" : `${sessionCountLabel(g.weekly_session_target)} per week`}</li>)}</ol> : <p>No session goal has been confirmed.</p>}</details>}
-    <details className="bloom-panel bloom-detail-history-details"><summary>Known habit settings history</summary><p>Only versions recorded since history was enabled are available; earlier changes are unknown.</p>{versions.length ? <ol className="bloom-history">{versions.map(version => <li key={version.id}><strong>{new Date(version.recorded_at).toLocaleString("en-GB",{timeZone:"Africa/Lagos"})} Lagos</strong> · {version.is_baseline ? "baseline · " : ""}{version.name} · {version.is_active ? "active" : "archived"} · preferred time {version.preferred_time?.slice(0,5) ?? "not set"}{version.description && <p>{version.description}</p>}<p>Legacy schedule: {version.frequency}{version.target_per_week === null ? "" : `, ${version.target_per_week} days per week`}. This is not a session goal.</p></li>)}</ol> : <p>No settings history available.</p>}</details>
+    {demo && <details className="bloom-collapse"><summary>Simulated goal history</summary>{goalHistory.length ? <ol className="bloom-history" style={{marginTop:"12px"}}>{goalHistory.slice().reverse().map(g => <li key={g.id}><strong>From {g.effective_week ?? "pending"}</strong>: {g.weekly_session_target === null ? "No weekly target" : `${sessionCountLabel(g.weekly_session_target)} per week`}</li>)}</ol> : <p style={{color:"var(--text-muted)",marginTop:"12px"}}>No session goal has been confirmed.</p>}</details>}
+    <details className="bloom-collapse"><summary>Known habit settings history</summary><p style={{fontSize:"12px",color:"var(--text-muted)",margin:"12px 0"}}>Only versions recorded since history was enabled are available; earlier changes are unknown.</p>{versions.length ? <ol className="bloom-history">{versions.map(version => <li key={version.id}><strong>{new Date(version.recorded_at).toLocaleString("en-GB",{timeZone:"Africa/Lagos"})} Lagos</strong> · {version.is_baseline ? "baseline · " : ""}{version.name} · {version.is_active ? "active" : "archived"} · preferred time {version.preferred_time?.slice(0,5) ?? "not set"}{version.description && <p>{version.description}</p>}<p style={{fontSize:"11px"}}>Legacy schedule: {version.frequency}{version.target_per_week === null ? "" : `, ${version.target_per_week} days per week`}. This is not a session goal.</p></li>)}</ol> : <p style={{color:"var(--text-muted)",marginTop:"12px"}}>No settings history available.</p>}</details>
   </section>;
 }
 
@@ -464,7 +631,20 @@ function QuickForm({ habit, today, disabled, onClose, onDirty, onSubmit }: { hab
     const note = String(f.get("note") ?? "").trim() || null;
     setError(""); onSubmit(date,estimated,note);
   }
-  return <section className="bloom-panel bloom-form" aria-labelledby="quick-title"><h2 id="quick-title" tabIndex={-1}>Quick Log · {habit?.name}</h2><p>You can log a session while a timer is running. Duration, if supplied, is an estimate.</p><form onChange={onDirty} onSubmit={submit}><label>Lagos completion date <input name="date" type="date" disabled={disabled} required defaultValue={today} max={today} /></label><label>Estimated minutes (optional) <input name="minutes" disabled={disabled} type="number" min="0" step="1" /></label><label>Note (optional) <textarea name="note" disabled={disabled} maxLength={500} /></label>{error && <p role="alert">{error}</p>}<div className="bloom-actions"><button className="bloom-primary" disabled={disabled} type="submit">Save session</button><button type="button" onClick={onClose}>Cancel</button></div></form></section>;
+  return <section className="bloom-form" aria-labelledby="quick-title">
+    <h2 id="quick-title" tabIndex={-1}>Quick Log · {habit?.name}</h2>
+    <p style={{fontSize:"13px",color:"var(--text-secondary)",marginBottom:"16px"}}>You can log a session while a timer is running. Duration, if supplied, is an estimate.</p>
+    <form onChange={onDirty} onSubmit={submit}>
+      <label>Lagos completion date <input name="date" type="date" disabled={disabled} required defaultValue={today} max={today} /></label>
+      <label>Estimated minutes (optional) <input name="minutes" disabled={disabled} type="number" min="0" step="1" /></label>
+      <label>Note (optional) <textarea name="note" disabled={disabled} maxLength={500} /></label>
+      {error && <p role="alert" style={{color:"var(--error)",marginTop:"12px"}}>{error}</p>}
+      <div className="bloom-form-actions">
+        <button className="bloom-primary" disabled={disabled} type="submit">Save session</button>
+        <button type="button" onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  </section>;
 }
 
 function GoalForm({ habit, disabled, onClose, onDirty, onSubmit }: { habit: Habit | undefined; disabled: boolean; onClose: () => void; onDirty: () => void; onSubmit: (target: number | null) => void }) {
@@ -476,5 +656,21 @@ function GoalForm({ habit, disabled, onClose, onDirty, onSubmit }: { habit: Habi
     if (choice === "target" && (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)) || Number(raw) < 1)) { setError("Enter a whole number of sessions greater than zero."); return; }
     onSubmit(choice === "none" ? null : Number(raw));
   }
-  return <section className="bloom-panel bloom-form" aria-labelledby="goal-title"><h2 id="goal-title" tabIndex={-1}>Confirm a session goal · {habit?.name}</h2><p>This simulation applies the choice next full Lagos week. The current week does not change.</p><form onChange={onDirty} onSubmit={submit}><fieldset disabled={disabled}><legend>Weekly session goal</legend><label><input type="radio" name="goal-choice" checked={choice === "target"} onChange={() => setChoice("target")} /> Set a target</label><label><input type="radio" name="goal-choice" checked={choice === "none"} onChange={() => setChoice("none")} /> No weekly target</label></fieldset>{choice === "target" && <label>Sessions per week <input name="target" disabled={disabled} type="number" min="1" step="1" required /></label>}{error && <p role="alert">{error}</p>}<div className="bloom-actions"><button className="bloom-primary" disabled={disabled} type="submit">Confirm goal</button><button type="button" onClick={onClose}>Cancel</button></div></form></section>;
+  return <section className="bloom-form" aria-labelledby="goal-title">
+    <h2 id="goal-title" tabIndex={-1}>Confirm a session goal · {habit?.name}</h2>
+    <p style={{fontSize:"13px",color:"var(--text-secondary)",marginBottom:"16px"}}>This simulation applies the choice next full Lagos week. The current week does not change.</p>
+    <form onChange={onDirty} onSubmit={submit}>
+      <fieldset disabled={disabled}>
+        <legend>Weekly session goal</legend>
+        <label><input type="radio" name="goal-choice" checked={choice === "target"} onChange={() => setChoice("target")} /> Set a target</label>
+        <label><input type="radio" name="goal-choice" checked={choice === "none"} onChange={() => setChoice("none")} /> No weekly target</label>
+      </fieldset>
+      {choice === "target" && <label>Sessions per week <input name="target" disabled={disabled} type="number" min="1" step="1" required /></label>}
+      {error && <p role="alert" style={{color:"var(--error)",marginTop:"12px"}}>{error}</p>}
+      <div className="bloom-form-actions">
+        <button className="bloom-primary" disabled={disabled} type="submit">Confirm goal</button>
+        <button type="button" onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  </section>;
 }
