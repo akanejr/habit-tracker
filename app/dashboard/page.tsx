@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
-import { TodayDashboard } from "@/components/habits/today-dashboard";
 import { SessionsWorkspace } from "@/components/sessions/sessions-workspace";
 import { isPhaseOneSimulation } from "@/lib/phase1-mode";
 
@@ -13,6 +12,5 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login?reason=session");
-  const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
-  return <TodayDashboard userId={user.id} displayName={profile?.display_name ?? null} />;
+  return <SessionsWorkspace userId={user.id} demo={false} />;
 }
