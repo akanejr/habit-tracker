@@ -1791,3 +1791,317 @@
   }
 }
 
+
+/* --- 32. Progress Dashboard ---------------------------------------- */
+.bloom-progress-week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.bloom-progress-nav-btn {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bloom-progress-nav-btn:hover:not(:disabled) {
+  background: var(--line);
+  color: var(--text);
+}
+
+.bloom-progress-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.bloom-progress-week-label {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.bloom-progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.bloom-progress-stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 16px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bloom-progress-stat-value {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.bloom-progress-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.bloom-progress-chart-card,
+.bloom-progress-habits-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.bloom-progress-section-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 16px;
+}
+
+.bloom-progress-chart {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  height: 140px;
+}
+
+.bloom-progress-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bloom-progress-bar-col.is-today .bloom-progress-bar-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.bloom-progress-bar-count {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 14px;
+}
+
+.bloom-progress-bar-track {
+  flex: 1;
+  width: 100%;
+  max-width: 32px;
+  background: var(--tab);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bloom-progress-bar {
+  width: 100%;
+  border-radius: 6px;
+  background: var(--ring);
+  transition: height 0.4s ease;
+}
+
+.bloom-progress-bar.has-data {
+  background: var(--accent);
+}
+
+.bloom-progress-bar-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bloom-progress-habits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bloom-progress-habit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bloom-progress-habit-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.bloom-progress-habit-name {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.bloom-progress-habit-stats {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --- 33. Settings Screen (Premium) --------------------------------- */
+.bloom-settings-group {
+  margin-bottom: 24px;
+}
+
+.bloom-settings-group-title {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 10px 4px;
+}
+
+.bloom-settings-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.bloom-settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+
+.bloom-settings-item:last-child {
+  border-bottom: none;
+}
+
+.bloom-settings-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bloom-settings-item-label {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.bloom-settings-item-desc {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bloom-settings-item-right {
+  flex-shrink: 0;
+}
+
+/* Theme selector */
+.bloom-theme-seg {
+  display: flex;
+  background: var(--tab);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.bloom-theme-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bloom-theme-btn.sel {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.bloom-theme-btn:hover:not(.sel) {
+  color: var(--text);
+}
+
+/* Settings links/buttons */
+.bloom-settings-link {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bloom-settings-link:hover {
+  background: var(--line);
+  color: var(--text);
+}
+
+.bloom-settings-link.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.bloom-settings-link.danger:hover {
+  background: var(--error-bg);
+}
+
+.bloom-settings-version {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.6;
+  margin-top: 24px;
+  padding-bottom: 16px;
+}
+
+/* Responsive progress */
+@media (max-width: 420px) {
+  .bloom-progress-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .bloom-progress-stat {
+    padding: 12px 8px;
+  }
+
+  .bloom-progress-stat-value {
+    font-size: 22px;
+  }
+
+  .bloom-progress-chart {
+    height: 120px;
+  }
+}
+

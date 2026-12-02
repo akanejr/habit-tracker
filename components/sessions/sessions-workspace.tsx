@@ -311,8 +311,82 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
       {loading ? <div className="bloom-loading-state" role="status"><p>Loading your workspace…</p></div> : !dataReady ? <section className="bloom-panel"><p>We could not load your data right now. Your information is safe — try refreshing below.</p><button onClick={() => { setLoading(true); void refresh().then(() => setMessage("")).catch(() => setMessage("Could not load sessions. Check the local database and try again.")).finally(() => setLoading(false)); }}>Try again</button></section> : <>
       {active && showGlobalTimer && <ActiveSessionTimer session={active} habit={activeHabit} elapsed={elapsed} timerError={timerError} enabled={enabled} demo={demo} variant="panel" cancelConfirm={cancelConfirm} warningDismissed={warningDismissedFor === active.id} onToggle={() => void command({kind:active.status === "running" ? "pause" : "resume",session:active.id,request:crypto.randomUUID()})} onComplete={() => void command({kind:"complete",session:active.id,request:crypto.randomUUID()})} onRequestCancel={() => setCancelConfirm(active.id)} onCancel={() => void command({kind:"cancel",session:active.id,request:crypto.randomUUID()})} onKeepTimer={() => setCancelConfirm(null)} onContinue={() => setWarningDismissedFor(active.id)} />}
       {!detail && tab === "today" && <><div><p className="bl-sm bl-muted">{friendlyDate(today)} · Lagos</p><h1 style={{marginTop:"4px"}}>{greeting(new Date(now))}.</h1><p className="bloom-daily-summary">{incompleteCount === 0 && activeHabits.length > 0 ? "All habits completed today. Well done." : incompleteCount > 0 ? `${incompleteCount} ${incompleteCount === 1 ? "habit" : "habits"} remaining today.` : "Add your first habit to get started."}</p></div>{activeHabits.length === 0 ? <div className="bl-card bl-card-center bloom-today-empty"><p className="bl-hl">Your space is ready.</p><p className="bl-sm bl-muted" style={{textAlign:"center"}}>Add your first habit to begin growing.</p></div> : <div className="bloom-today-list">{activeHabits.map(habit => { const hDone = data.sessions.some(s => s.habit_id === habit.id && s.status === "completed" && s.completed_on === today); const hSessions = data.sessions.filter(s => s.habit_id === habit.id && s.status === "completed" && s.completed_on === today); const hStreak = habit.frequency === "daily" ? computeStreak(data.sessions, habit.id, today) : null; const hActive = Boolean(active && active.habit_id === habit.id); return <HabitCard key={habit.id} habit={habit} doneToday={hDone} sessionsToday={hSessions.length} streakDays={hStreak} onMarkComplete={() => void command({kind:"quick",request:crypto.randomUUID(),habit:habit.id,date:today,estimatedMs:null,note:null})} onStartTimer={() => void command({kind:"start",habit:habit.id,request:crypto.randomUUID()})} onQuickLog={() => openQuick(habit.id)} enabled={enabled} hasActiveTimer={hActive} timerElement={hActive ? <ActiveSessionTimer session={active!} habit={habit} elapsed={elapsed} timerError={timerError} enabled={enabled} demo={demo} variant="card" cancelConfirm={cancelConfirm} warningDismissed={warningDismissedFor === active!.id} onToggle={() => void command({kind:active!.status === "running" ? "pause" : "resume",session:active!.id,request:crypto.randomUUID()})} onComplete={() => void command({kind:"complete",session:active!.id,request:crypto.randomUUID()})} onRequestCancel={() => setCancelConfirm(active!.id)} onCancel={() => void command({kind:"cancel",session:active!.id,request:crypto.randomUUID()})} onKeepTimer={() => setCancelConfirm(null)} onContinue={() => setWarningDismissedFor(active!.id)} /> : null} />; })}</div>}<button className="bloom-add-habit-btn" disabled={!enabled} onClick={() => setShowAddModal(true)} type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Habit</button>{showAddModal && <AddHabitModal userId={userId} demo={demo} enabled={enabled} onClose={() => setShowAddModal(false)} onSubmit={async (data) => { await command({kind:"habit_create",request:crypto.randomUUID(),name:data.name,description:data.description,time:data.preferred_time,image_url:data.image_url,image_key:data.image_key}); }} />}</>}
-      {!detail && tab === "progress" && <><div className="bl-mark">bloom.</div><h1>Progress</h1><div className="bl-week-nav"><button className="bl-link" style={{color:"var(--muted)"}} onClick={() => setWeek(addDays(week,-7))}>Previous</button><b>{week.slice(5)} to {addDays(week,6).slice(5)}</b><button className="bl-link" style={{color:"var(--muted)"}} disabled={week >= weekStart(today)} onClick={() => setWeek(addDays(week,7))}>Next</button></div>{focusHabit ? <ProgressView habit={focusHabit} week={week} data={data} enabled={enabled} onNavigate={() => navigate(tab, focusHabit.id)} onSetGoal={() => setTimeout(() => openGoal(focusHabit.id), 100)} /> : <div className="bl-card bl-card-center"><p className="bl-hl">No habits yet.</p><p className="bl-sm bl-muted">Add a habit to start tracking progress.</p></div>}</>}
-      {!detail && tab === "settings" && <><div className="bl-mark">bloom.</div><h1>Settings</h1>{demo && <div className="bl-note">Demo mode. Everything you enter stays in this browser.</div>}{demo && <div className="bl-card"><label className="bl-sm bl-muted" htmlFor="bl-dn">Display name</label><input className="bl-field" id="bl-dn" maxLength={80} value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Bloom call you?" /><button className="bl-btn" onClick={() => { try { localStorage.setItem("bloom.phase1.profile", profileDraft.trim()); setDemoName(profileDraft.trim()); setSuccess("Saved."); } catch { setMessage("Could not save."); } }}>Save name</button></div>}<div className="bl-card"><div className="bl-sm bl-muted">Appearance</div><div className="bl-seg"><button className={theme === "dark" ? "sel" : ""} onClick={() => { setTheme("dark"); try { localStorage.setItem("bloom.local.theme","dark"); } catch {} }}>Dark</button><button className={theme === "light" ? "sel" : ""} onClick={() => { setTheme("light"); try { localStorage.setItem("bloom.local.theme","light"); } catch {} }}>Light</button><button className={theme === "system" ? "sel" : ""} onClick={() => { setTheme("system"); try { localStorage.removeItem("bloom.local.theme"); } catch {} }}>System</button></div></div>{!demo && <div className="bl-card"><div className="bl-sm bl-muted">View your account details or permanently delete your account and all data.</div><Link href="/account" className="bl-btn bl-btn-o" style={{textDecoration:"none"}}>Manage account</Link></div>}{demo && <div className="bl-card"><div className="bl-sm bl-muted">Clears every habit and session in this browser. This cannot be undone.</div><button className="bl-btn bl-btn-d" disabled={!enabled} onClick={() => { if (window.confirm("Erase all simulated data?")) { resetDemo(); setDemoName(""); setProfileDraft(""); sessionStorage.removeItem(pendingKey(userId)); setPending(null); void refresh(); setSuccess("Simulated data cleared."); } }}>Reset demo data</button></div>}</>}
+      {!detail && tab === "progress" && <><h1>Progress</h1>{activeHabits.length === 0 ? <div className="bl-card bl-card-center bloom-today-empty"><p className="bl-hl">No data yet.</p><p className="bl-sm bl-muted">Add habits and complete sessions to see your progress.</p></div> : <ProgressDashboard habits={activeHabits} week={week} today={today} sessions={data.sessions} onPrevWeek={() => setWeek(addDays(week,-7))} onNextWeek={() => setWeek(addDays(week,7))} canGoNext={week < weekStart(today)} />}</>}
+      {!detail && tab === "settings" && <><h1>Settings</h1>
+        {/* Profile */}
+        <div className="bloom-settings-group">
+          <p className="bloom-settings-group-title">Profile</p>
+          <div className="bloom-settings-card">
+            <div className="bloom-settings-item">
+              <div className="bloom-settings-item-left">
+                <span className="bloom-settings-item-label">Display name</span>
+                <span className="bloom-settings-item-desc">{demo ? (profileDraft || "Not set") : "Managed via account"}</span>
+              </div>
+              {demo && <div className="bloom-settings-item-right"><input className="bl-field" style={{maxWidth:"160px",padding:"8px 10px",fontSize:"14px"}} maxLength={80} value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="Your name" /><button className="bloom-settings-link" style={{marginLeft:"8px"}} onClick={() => { try { localStorage.setItem("bloom.phase1.profile", profileDraft.trim()); setDemoName(profileDraft.trim()); setSuccess("Saved."); } catch { setMessage("Could not save."); } }}>Save</button></div>}
+            </div>
+            {!demo && <div className="bloom-settings-item">
+              <div className="bloom-settings-item-left">
+                <span className="bloom-settings-item-label">Account</span>
+                <span className="bloom-settings-item-desc">Manage your account and security settings</span>
+              </div>
+              <div className="bloom-settings-item-right"><Link href="/account" className="bloom-settings-link">Manage</Link></div>
+            </div>}
+          </div>
+        </div>
+        {/* Preferences */}
+        <div className="bloom-settings-group">
+          <p className="bloom-settings-group-title">Preferences</p>
+          <div className="bloom-settings-card">
+            <div className="bloom-settings-item">
+              <div className="bloom-settings-item-left">
+                <span className="bloom-settings-item-label">Theme</span>
+                <span className="bloom-settings-item-desc">Choose how Bloom looks</span>
+              </div>
+              <div className="bloom-settings-item-right">
+                <div className="bloom-theme-seg">
+                  <button className={`bloom-theme-btn${theme === "dark" ? " sel" : ""}`} onClick={() => { setTheme("dark"); try { localStorage.setItem("bloom.local.theme","dark"); } catch {} }} type="button">Dark</button>
+                  <button className={`bloom-theme-btn${theme === "light" ? " sel" : ""}`} onClick={() => { setTheme("light"); try { localStorage.setItem("bloom.local.theme","light"); } catch {} }} type="button">Light</button>
+                  <button className={`bloom-theme-btn${theme === "system" ? " sel" : ""}`} onClick={() => { setTheme("system"); try { localStorage.removeItem("bloom.local.theme"); } catch {} }} type="button">System</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* Data */}
+        {demo && <div className="bloom-settings-group">
+          <p className="bloom-settings-group-title">Data</p>
+          <div className="bloom-settings-card">
+            <div className="bloom-settings-item">
+              <div className="bloom-settings-item-left">
+                <span className="bloom-settings-item-label">Reset demo data</span>
+                <span className="bloom-settings-item-desc">Clears all habits and sessions in this browser. This cannot be undone.</span>
+              </div>
+              <div className="bloom-settings-item-right"><button className="bloom-settings-link danger" disabled={!enabled} onClick={() => { if (window.confirm("Erase all simulated data?")) { resetDemo(); setDemoName(""); setProfileDraft(""); sessionStorage.removeItem(pendingKey(userId)); setPending(null); void refresh(); setSuccess("Simulated data cleared."); } }} type="button">Reset</button></div>
+            </div>
+          </div>
+        </div>}
+        {/* More */}
+        <div className="bloom-settings-group">
+          <p className="bloom-settings-group-title">More</p>
+          <div className="bloom-settings-card">
+            <div className="bloom-settings-item">
+              <div className="bloom-settings-item-left">
+                <span className="bloom-settings-item-label">About Bloom</span>
+                <span className="bloom-settings-item-desc">A premium personal growth companion</span>
+              </div>
+              <div className="bloom-settings-item-right"><span style={{fontSize:"13px",color:"var(--muted)"}}>v1.0</span></div>
+            </div>
+            <div className="bloom-settings-item">
+              <div className="bloom-settings-item-left">
+                <span className="bloom-settings-item-label">Sign out</span>
+                <span className="bloom-settings-item-desc">{demo ? "End demo session" : "Sign out of your account"}</span>
+              </div>
+              <div className="bloom-settings-item-right">{!demo && <LogoutButton />}</div>
+            </div>
+          </div>
+        </div>
+        <p className="bloom-settings-version">Bloom · Built with care</p>
+      </>}
       {detail && !selected && <section className="bloom-detail-page bloom-panel" aria-labelledby="detail-title"><div className="bloom-detail-topbar"><button type="button" className="bloom-back-button" onClick={closeDetails}><span aria-hidden="true">←</span> Back to {detailBackLabel}</button><p className="bloom-kicker">HABIT DETAILS · LAGOS</p></div><h1 id="detail-title" tabIndex={-1}>Habit not found</h1><p>This habit is not available in this workspace.</p></section>}
       {detail && selected && <HabitDetailsScreen
         habit={selected}
@@ -534,4 +608,110 @@ function ProgressView({ habit, week, data, enabled, onNavigate, onSetGoal }: { h
   const chartWithPct = chartDays.map(d => ({ ...d, pct: Math.max(4, Math.round(d.ms * 100 / maxMs)) }));
   const goalText = unresolved ? "" : goal.kind === "target" ? (report.achieved ? " Weekly goal achieved." : ` Weekly target: ${goal.value}.`) : goal.kind === "none" ? " No weekly target set." : " Weekly goal not confirmed.";
   return <><div className="bl-card" style={{gap:"16px"}}><div className="bl-hl" style={{lineHeight:"1.3"}}>{report.sessions} {report.sessions === 1 ? "session" : "sessions"} on {report.activeDays} active {report.activeDays === 1 ? "day" : "days"}.{goalText}</div>{habit.is_active && <button className="bl-btn" disabled={!enabled} onClick={() => { onNavigate(); onSetGoal(); }}>Set a weekly goal</button>}</div><div className="bl-card"><div className="bl-sm bl-muted">Time per day</div><div className="bl-chart">{chartWithPct.map((d,i) => <div className="bl-col" key={i}><span className={`bl-bar${d.hasData ? " on" : ""}`} style={{height:`${d.pct}px`}} /><span>{d.label}</span></div>)}</div></div><div className="bl-row"><div className="bl-tile"><b>{report.sessions}</b><span>Sessions</span></div><div className="bl-tile"><b>{report.activeDays} of 7</b><span>Active days</span></div><div className="bl-tile"><b>{report.measuredMs === null && report.estimatedMs === null ? "0:00" : shortDuration((report.measuredMs ?? 0) + (report.estimatedMs ?? 0))}</b><span>Time</span></div></div></>;
+}
+
+/** Aggregate progress dashboard across all habits */
+function ProgressDashboard({ habits, week, today, sessions, onPrevWeek, onNextWeek, canGoNext }: {
+  habits: Habit[];
+  week: string;
+  today: string;
+  sessions: SessionRow[];
+  onPrevWeek: () => void;
+  onNextWeek: () => void;
+  canGoNext: boolean;
+}) {
+  const L = ["M","T","W","T","F","S","S"];
+
+  // Compute week completions (all habits)
+  const weekDays = Array.from({length: 7}, (_, i) => addDays(week, i));
+  const weekCompletions = weekDays.map(day =>
+    sessions.filter(s => habits.some(h => h.id === s.habit_id) && s.status === "completed" && s.completed_on === day)
+  );
+  const totalWeekSessions = weekCompletions.reduce((sum, c) => sum + c.length, 0);
+  const activeDaysInWeek = weekCompletions.filter(c => c.length > 0).length;
+
+  // Completion rate (sessions / possible sessions)
+  const possibleSessions = habits.length * 7;
+  const completionRate = possibleSessions > 0 ? Math.round(totalWeekSessions * 100 / possibleSessions) : 0;
+
+  // Chart data (count per day)
+  const maxCount = Math.max(1, ...weekCompletions.map(c => c.length));
+  const chartData = weekCompletions.map((c, i) => ({
+    label: L[i],
+    count: c.length,
+    pct: Math.max(4, Math.round(c.length * 100 / maxCount)),
+    date: weekDays[i].slice(8),
+    isToday: weekDays[i] === today,
+  }));
+
+  // Per-habit performance
+  const habitPerf = habits.map(h => {
+    const sessionsThisWeek = sessions.filter(s => s.habit_id === h.id && s.status === "completed" && weekDays.includes(s.completed_on ?? ""));
+    const totalMs = sessionsThisWeek.reduce((sum, s) => sum + (s.duration_ms ?? s.estimated_ms ?? 0), 0);
+    return { habit: h, count: sessionsThisWeek.length, totalMs };
+  }).sort((a, b) => b.count - a.count);
+
+  // Overall streak (consecutive days with at least 1 completion across all habits)
+  let overallStreak = 0;
+  let day = today;
+  const allCompletionDays = new Set(sessions.filter(s => habits.some(h => h.id === s.habit_id) && s.status === "completed" && s.completed_on).map(s => s.completed_on!));
+  if (!allCompletionDays.has(day)) { try { day = addDays(day, -1); } catch { day = today; } }
+  while (allCompletionDays.has(day)) { overallStreak++; try { day = addDays(day, -1); } catch { break; } if (overallStreak > 3650) break; }
+
+  return <>
+    {/* Week selector */}
+    <div className="bloom-progress-week-nav">
+      <button className="bloom-progress-nav-btn" onClick={onPrevWeek} type="button">← Prev</button>
+      <span className="bloom-progress-week-label">{week.slice(5)} — {addDays(week,6).slice(5)}</span>
+      <button className="bloom-progress-nav-btn" onClick={onNextWeek} disabled={!canGoNext} type="button">Next →</button>
+    </div>
+
+    {/* Stats cards */}
+    <div className="bloom-progress-stats">
+      <div className="bloom-progress-stat">
+        <span className="bloom-progress-stat-value">{completionRate}%</span>
+        <span className="bloom-progress-stat-label">Completion rate</span>
+      </div>
+      <div className="bloom-progress-stat">
+        <span className="bloom-progress-stat-value">{totalWeekSessions}</span>
+        <span className="bloom-progress-stat-label">Sessions this week</span>
+      </div>
+      <div className="bloom-progress-stat">
+        <span className="bloom-progress-stat-value">{overallStreak > 0 ? `${overallStreak}d` : "—"}</span>
+        <span className="bloom-progress-stat-label">Current streak</span>
+      </div>
+    </div>
+
+    {/* Weekly chart */}
+    <div className="bloom-progress-chart-card">
+      <h3 className="bloom-progress-section-title">Daily completions</h3>
+      <div className="bloom-progress-chart">
+        {chartData.map((d, i) => (
+          <div className={`bloom-progress-bar-col${d.isToday ? " is-today" : ""}`} key={i}>
+            <span className="bloom-progress-bar-count">{d.count || ""}</span>
+            <div className="bloom-progress-bar-track">
+              <div className={`bloom-progress-bar${d.count > 0 ? " has-data" : ""}`} style={{height: `${d.pct}%`}} />
+            </div>
+            <span className="bloom-progress-bar-label">{d.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Per-habit breakdown */}
+    <div className="bloom-progress-habits-card">
+      <h3 className="bloom-progress-section-title">Habit performance</h3>
+      <div className="bloom-progress-habits-list">
+        {habitPerf.map(({ habit, count, totalMs }) => (
+          <div className="bloom-progress-habit-row" key={habit.id}>
+            <span className="bloom-progress-habit-name">{habit.name}</span>
+            <span className="bloom-progress-habit-stats">
+              {count} {count === 1 ? "session" : "sessions"}
+              {totalMs > 0 ? ` · ${shortDuration(totalMs)}` : ""}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </>;
 }
