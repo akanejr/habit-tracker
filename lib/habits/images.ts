@@ -1,24 +1,48 @@
-import { HABIT_IMAGES, type HabitImageKey } from "@/components/habits/images";
+/**
+ * Bloom Habit Photography Library
+ * AI-generated lifestyle photographs for habit categories
+ * Stored in public/images/habits/photos/
+ */
+
+export const HABIT_PHOTOS: Record<string, string> = {
+  running: "/images/habits/photos/running.jpg",
+  exercise: "/images/habits/photos/exercise.jpg",
+  reading: "/images/habits/photos/reading.jpg",
+  meditation: "/images/habits/photos/meditation.jpg",
+  studying: "/images/habits/photos/studying.jpg",
+  journaling: "/images/habits/photos/journaling.jpg",
+  walking: "/images/habits/photos/walking.jpg",
+  cooking: "/images/habits/photos/cooking.jpg",
+  water: "/images/habits/photos/water.jpg",
+  sleeping: "/images/habits/photos/sleeping.jpg",
+  dancing: "/images/habits/photos/dancing.jpg",
+  prayer: "/images/habits/photos/prayer.jpg",
+  cycling: "/images/habits/photos/cycling.jpg",
+  gardening: "/images/habits/photos/gardening.jpg",
+  fallback: "/images/habits/photos/fallback.jpg",
+};
+
+export type HabitPhotoKey = keyof typeof HABIT_PHOTOS;
 
 /**
- * Maps habit names to appropriate image keys based on keyword matching.
+ * Maps habit names to appropriate photo keys based on keyword matching.
  * Uses case-insensitive keyword detection for flexible matching.
- * Returns the image key (not the path) so it can be stored in the database.
  */
-export function getHabitImage(habitName: string): HabitImageKey {
+export function getHabitPhotoKey(habitName: string): string {
   const name = habitName.toLowerCase();
-
-  // Workout/Fitness keywords
-  if (name.includes("workout") || name.includes("gym") || name.includes("exercise") ||
-      name.includes("fitness") || name.includes("training") || name.includes("lift") ||
-      name.includes("weight") || name.includes("strength") || name.includes("crossfit")) {
-    return "workout";
-  }
 
   // Running keywords
   if (name.includes("run") || name.includes("jog") || name.includes("sprint") ||
       name.includes("marathon") || name.includes("5k") || name.includes("10k")) {
     return "running";
+  }
+
+  // Exercise/Fitness keywords
+  if (name.includes("workout") || name.includes("gym") || name.includes("exercise") ||
+      name.includes("fitness") || name.includes("training") || name.includes("lift") ||
+      name.includes("weight") || name.includes("strength") || name.includes("crossfit") ||
+      name.includes("push-up") || name.includes("pushup") || name.includes("squat")) {
+    return "exercise";
   }
 
   // Walking/Hiking keywords
@@ -33,16 +57,11 @@ export function getHabitImage(habitName: string): HabitImageKey {
     return "reading";
   }
 
-  // Studying keywords (separate from general reading)
+  // Studying keywords
   if (name.includes("study") || name.includes("exam") || name.includes("homework") ||
-      name.includes("revision") || name.includes("research")) {
+      name.includes("revision") || name.includes("research") || name.includes("learn") ||
+      name.includes("course") || name.includes("class")) {
     return "studying";
-  }
-
-  // Bible/Spiritual study keywords
-  if (name.includes("bible") || name.includes("scripture") || name.includes("devotional") ||
-      name.includes("spiritual reading") || name.includes("gospel")) {
-    return "bible-study";
   }
 
   // Meditation/Mindfulness keywords
@@ -52,24 +71,40 @@ export function getHabitImage(habitName: string): HabitImageKey {
     return "meditation";
   }
 
-  // Writing keywords
+  // Writing/Journaling keywords
   if (name.includes("write") || name.includes("journal") || name.includes("blog") ||
       name.includes("essay") || name.includes("diary") || name.includes("creative writing") ||
       name.includes("poetry")) {
-    return "writing";
+    return "journaling";
   }
 
-  // Nutrition/Healthy eating keywords
-  if (name.includes("nutrition") || name.includes("diet") || name.includes("eat healthy") ||
-      name.includes("meal prep") || name.includes("vegetable") || name.includes("fruit") ||
-      name.includes("salad") || name.includes("healthy eating")) {
-    return "nutrition";
+  // Cooking keywords
+  if (name.includes("cook") || name.includes("meal prep") || name.includes("recipe") ||
+      name.includes("baking") || name.includes("kitchen") || name.includes("food prep")) {
+    return "cooking";
   }
 
-  // Swimming keywords
-  if (name.includes("swim") || name.includes("pool") || name.includes("lap") ||
-      name.includes("aquatic") || name.includes("water exercise")) {
-    return "swimming";
+  // Water/Hydration keywords
+  if (name.includes("water") || name.includes("hydrat") || name.includes("drink")) {
+    return "water";
+  }
+
+  // Sleeping keywords
+  if (name.includes("sleep") || name.includes("rest") || name.includes("bedtime") ||
+      name.includes("nap")) {
+    return "sleeping";
+  }
+
+  // Dancing keywords
+  if (name.includes("dance") || name.includes("dancing") || name.includes("zumba")) {
+    return "dancing";
+  }
+
+  // Prayer/Spiritual keywords
+  if (name.includes("pray") || name.includes("prayer") || name.includes("bible") ||
+      name.includes("scripture") || name.includes("devotional") || name.includes("spiritual") ||
+      name.includes("worship")) {
+    return "prayer";
   }
 
   // Cycling keywords
@@ -78,42 +113,38 @@ export function getHabitImage(habitName: string): HabitImageKey {
     return "cycling";
   }
 
-  // Learning/Education keywords
-  if (name.includes("learn") || name.includes("course") || name.includes("class") ||
-      name.includes("school") || name.includes("education") || name.includes("skill") ||
-      name.includes("tutorial") || name.includes("lesson") || name.includes("language")) {
-    return "learning";
-  }
-
   // Gardening keywords
   if (name.includes("garden") || name.includes("plant") || name.includes("grow") ||
-      name.includes("flowers") || name.includes("herbs") || name.includes("vegetables") ||
-      name.includes("farming")) {
+      name.includes("flowers") || name.includes("herbs") || name.includes("farming")) {
     return "gardening";
   }
 
-  // Personal development keywords
-  if (name.includes("personal") || name.includes("development") || name.includes("growth") ||
-      name.includes("self-improve") || name.includes("goal") || name.includes("habit") ||
-      name.includes("productivity") || name.includes("time management")) {
-    return "personal-dev";
-  }
-
-  // Default fallback for unmatched habits
+  // Default fallback
   return "fallback";
 }
 
 /**
- * Gets the image path for a habit based on its name or stored image_key.
- * Prioritizes stored image_key, falls back to name-based matching.
+ * Gets the photograph URL for a habit.
+ * Priority: 1) User-uploaded image_url, 2) Default AI photograph, 3) Fallback
  */
-export function getHabitImagePath(habit: { image_key?: string | null; name: string }): string {
-  // Use stored image_key if available
-  if (habit.image_key && habit.image_key in HABIT_IMAGES) {
-    return HABIT_IMAGES[habit.image_key as HabitImageKey];
+export function getHabitPhotoUrl(habit: {
+  image_url?: string | null;
+  image_key?: string | null;
+  name: string;
+}): string {
+  // Priority 1: User-uploaded photograph
+  if (habit.image_url) {
+    return habit.image_url;
   }
 
-  // Fall back to name-based matching
-  const imageKey = getHabitImage(habit.name);
-  return HABIT_IMAGES[imageKey];
+  // Priority 2: Stored image key or name-based matching
+  const key = habit.image_key || getHabitPhotoKey(habit.name);
+
+  // Priority 3: Default photograph from library
+  if (key in HABIT_PHOTOS) {
+    return HABIT_PHOTOS[key];
+  }
+
+  // Priority 4: Fallback photograph
+  return HABIT_PHOTOS.fallback;
 }

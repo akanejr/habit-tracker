@@ -8,8 +8,8 @@ export type SessionRow = Database["public"]["Tables"]["habit_sessions"]["Row"];
 export type VersionRow = Database["public"]["Tables"]["habit_versions"]["Row"];
 export type SegmentRow = Database["public"]["Tables"]["habit_session_segments"]["Row"];
 export type Command =
-  | { kind: "habit_create"; request: string; name: string; description: string | null; time: string | null }
-  | { kind: "habit_update"; request: string; habit: string; name: string; description: string | null; time: string | null }
+  | { kind: "habit_create"; request: string; name: string; description: string | null; time: string | null; image_url?: string | null; image_key?: string | null }
+  | { kind: "habit_update"; request: string; habit: string; name: string; description: string | null; time: string | null; image_url?: string | null; image_key?: string | null }
   | { kind: "habit_archive"; request: string; habit: string }
   | { kind: "goal"; request: string; habit: string; target: number | null }
   | { kind: "start"; request: string; habit: string }
@@ -19,9 +19,31 @@ export type Command =
 /** The request ID and exact payload must be retained until an uncertain response is resolved. */
 export async function executeCommand(client: Client, command: Command) {
   const result = command.kind === "habit_create"
-    ? await client.rpc("bloom_create_habit", { p_request_id: command.request, p_name: command.name, p_description: command.description, p_time: command.time })
+    ? await (async () => {
+        // Insert habit with image fields; triggers create versions automatically
+        const { data, error } = await client.from("habits").insert({
+          name: command.name,
+          description: command.description,
+          preferred_time: command.time,
+          image_url: command.image_url ?? null,
+          image_key: command.image_key ?? null,
+          frequency: "daily" as const,
+          user_id: (await client.auth.getUser()).data.user!.id,
+        }).select().single();
+        return { data, error };
+      })()
     : command.kind === "habit_update"
-    ? await client.rpc("bloom_update_habit", { p_request_id: command.request, p_habit_id: command.habit, p_name: command.name, p_description: command.description, p_time: command.time })
+    ? await (async () => {
+        const updatePayload: Database["public"]["Tables"]["habits"]["Update"] = {
+          name: command.name,
+          description: command.description,
+          preferred_time: command.time,
+        };
+        if (command.image_url !== undefined) updatePayload.image_url = command.image_url;
+        if (command.image_key !== undefined) updatePayload.image_key = command.image_key;
+        const { data, error } = await client.from("habits").update(updatePayload).eq("id", command.habit).select().single();
+        return { data, error };
+      })()
     : command.kind === "habit_archive"
     ? await client.rpc("bloom_archive_habit", { p_request_id: command.request, p_habit_id: command.habit })
     : command.kind === "start"

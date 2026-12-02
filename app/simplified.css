@@ -1249,348 +1249,544 @@
   }
 }
 
-/* --- 29. Habit Card (Phase 2) -------------------------------------- */
-.bl-habit-card {
-  position: relative;
+
+/* --- 29. Habit Card (Phase 3 — Premium Design) --------------------- */
+.bloom-habit-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 340px;
-  background: var(--surface);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  margin-bottom: 16px;
+  transition: box-shadow 0.2s ease;
 }
 
-.bl-habit-card.has-timer {
-  min-height: 420px;
+.bloom-habit-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* Background image layer */
-.bl-habit-card-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+.bloom-habit-card.is-completed {
+  opacity: 0.85;
 }
 
-.bl-habit-card-img {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-}
-
-/* Gradient scrim for text readability */
-.bl-habit-card-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    to top,
-    rgba(15, 31, 23, 0.95) 0%,
-    rgba(15, 31, 23, 0.75) 35%,
-    rgba(15, 31, 23, 0.45) 65%,
-    rgba(15, 31, 23, 0.25) 100%
-  );
-  pointer-events: none;
-}
-
-/* Light theme scrim */
-.theme-light .bl-habit-card-scrim,
-.theme-system .bl-habit-card-scrim {
-  background: linear-gradient(
-    to top,
-    rgba(26, 43, 32, 0.92) 0%,
-    rgba(26, 43, 32, 0.72) 35%,
-    rgba(26, 43, 32, 0.42) 65%,
-    rgba(26, 43, 32, 0.22) 100%
-  );
-}
-
-@media (prefers-color-scheme: light) {
-  .theme-system .bl-habit-card-scrim {
-    background: linear-gradient(
-      to top,
-      rgba(26, 43, 32, 0.92) 0%,
-      rgba(26, 43, 32, 0.72) 35%,
-      rgba(26, 43, 32, 0.42) 65%,
-      rgba(26, 43, 32, 0.22) 100%
-    );
-  }
-}
-
-/* Completed overlay - subtle dimming */
-.bl-habit-card-done-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: rgba(15, 31, 23, 0.35);
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.bl-habit-card.done .bl-habit-card-img {
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-}
-
-/* Content layer */
-.bl-habit-card-content {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 24px 20px 20px;
-  flex: 1;
-  justify-content: flex-end;
-}
-
-/* Top-right completion control */
-.bl-habit-card-check {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 4;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid rgba(232, 241, 234, 0.5);
-  background: rgba(15, 31, 23, 0.6);
-  backdrop-filter: blur(8px);
+/* A. Header */
+.bloom-habit-card-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
 }
 
-.bl-habit-card-check svg {
-  stroke: rgba(232, 241, 234, 0.6);
-  transition: all 0.2s ease;
+.bloom-habit-card-name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.3;
 }
 
-.bl-habit-card-check:hover:not(:disabled) {
-  background: rgba(15, 31, 23, 0.8);
-  border-color: rgba(232, 241, 234, 0.8);
-}
-
-.bl-habit-card-check:hover:not(:disabled) svg {
-  stroke: rgba(232, 241, 234, 0.9);
-}
-
-.bl-habit-card-check.checked {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.bl-habit-card-check.checked svg {
-  stroke: var(--on);
-}
-
-.bl-habit-card-check:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.bl-habit-card-check:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Header with icon + title */
-.bl-habit-card-header {
-  display: flex;
+.bloom-habit-card-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-}
-
-.bl-habit-card-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(183, 228, 168, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(183, 228, 168, 0.1);
+  padding: 4px 10px;
+  border-radius: 20px;
   flex-shrink: 0;
 }
 
-.bl-habit-card-icon svg {
-  color: var(--accent);
+.bloom-habit-card-badge.streak {
+  color: var(--muted);
+  background: rgba(169, 194, 177, 0.1);
 }
 
-.bl-habit-card-title {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: #E8F1EA;
-  margin: 0;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+/* B. Photograph */
+.bloom-habit-card-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--tab);
 }
 
-/* Status text */
-.bl-habit-card-status {
-  font-size: 15px;
-  font-weight: 500;
-  color: rgba(232, 241, 234, 0.9);
-  margin: 0;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+.bloom-habit-card-img {
+  object-fit: cover;
+  width: 100% !important;
+  height: 100% !important;
 }
 
-.bl-habit-card.done .bl-habit-card-status {
-  color: var(--accent);
+.bloom-habit-card.is-completed .bloom-habit-card-img {
+  opacity: 0.65;
+  filter: grayscale(20%);
 }
 
-/* Stats row */
-.bl-habit-card-stats {
+/* Active timer within card */
+.bloom-habit-card-active-timer {
+  padding: 16px 20px;
+  background: var(--tab);
+  border-bottom: 1px solid var(--line);
+}
+
+/* C. Timer section */
+.bloom-habit-card-timer-section {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: rgba(232, 241, 234, 0.75);
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
 }
 
-.bl-habit-card-stat {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.bl-habit-card-stat svg {
-  opacity: 0.8;
-}
-
-/* Timer section */
-.bl-habit-card-timer {
-  margin: 8px 0;
-  padding: 16px;
-  background: rgba(15, 31, 23, 0.7);
-  border-radius: 12px;
-  backdrop-filter: blur(8px);
-}
-
-/* Action buttons */
-.bl-habit-card-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.bl-habit-card-btn {
+.bloom-habit-card-timer-text {
   flex: 1;
-  min-height: 44px;
-  padding: 0 16px;
+  min-width: 0;
+}
+
+.bloom-habit-card-section-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 2px;
+}
+
+.bloom-habit-card-section-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* D. Divider */
+.bloom-habit-card-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 0 20px;
+}
+
+/* E. Manual completion section */
+.bloom-habit-card-complete-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.bloom-habit-card-complete-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Buttons */
+.bloom-habit-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
   border-radius: var(--radius-btn);
-  border: 1px solid rgba(232, 241, 234, 0.3);
-  background: rgba(15, 31, 23, 0.6);
-  backdrop-filter: blur(8px);
-  color: rgba(232, 241, 234, 0.95);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 40px;
+  border: none;
 }
 
-.bl-habit-card-btn:hover:not(:disabled) {
-  background: rgba(15, 31, 23, 0.8);
-  border-color: rgba(232, 241, 234, 0.5);
-}
-
-.bl-habit-card-btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on);
-}
-
-.bl-habit-card-btn-primary:hover:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent);
-  opacity: 0.9;
-}
-
-.bl-habit-card-btn:disabled {
+.bloom-habit-card-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* Week strip (outside card) */
-.bl-habit-card-weekstrip {
-  padding: 16px 20px;
+.bloom-habit-card-btn-outline {
+  background: transparent;
+  border: 1px solid var(--ring);
+  color: var(--text);
+}
+
+.bloom-habit-card-btn-outline:hover:not(:disabled) {
+  background: var(--line);
+  border-color: var(--muted);
+}
+
+.bloom-habit-card-btn-done {
+  background: var(--accent);
+  color: var(--on);
+  border: none;
+}
+
+.bloom-habit-card-btn-done:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.bloom-habit-card-btn-done.completed {
+  background: var(--ring);
+  color: var(--muted);
+}
+
+/* --- 30. Today Screen — All Habits List ----------------------------- */
+.bloom-today-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bloom-today-empty {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.bloom-today-empty p {
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+/* Add Habit button */
+.bloom-add-habit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: var(--on);
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  margin: 16px 0;
+}
+
+.bloom-add-habit-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.bloom-add-habit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Daily summary */
+.bloom-daily-summary {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 16px;
+  line-height: 1.5;
+}
+
+/* --- 31. Add Habit Modal ------------------------------------------- */
+.bloom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: bloom-fade-in 0.2s ease;
+}
+
+@keyframes bloom-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.bloom-modal {
   background: var(--surface);
-  border-top: 1px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  animation: bloom-slide-up 0.3s ease;
 }
 
-/* Responsive adjustments */
+@keyframes bloom-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.bloom-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.bloom-modal-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  margin: 0;
+}
+
+.bloom-modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--line);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+  font-size: 18px;
+}
+
+.bloom-modal-close:hover {
+  background: var(--ring);
+}
+
+.bloom-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Photo upload area */
+.bloom-photo-upload {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px dashed var(--ring);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+  background: var(--tab);
+}
+
+.bloom-photo-upload:hover {
+  border-color: var(--accent);
+  background: var(--line);
+}
+
+.bloom-photo-upload.has-image {
+  border-style: solid;
+  border-color: var(--line);
+}
+
+.bloom-photo-upload img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bloom-photo-upload-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.bloom-photo-upload.has-image:hover .bloom-photo-upload-overlay {
+  opacity: 1;
+}
+
+.bloom-photo-upload-overlay span {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bloom-photo-upload-text {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.bloom-photo-upload-hint {
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.bloom-photo-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Form fields */
+.bloom-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bloom-modal-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bloom-modal-field input,
+.bloom-modal-field textarea,
+.bloom-modal-field select {
+  padding: 12px 14px;
+  background: var(--tab);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  transition: border-color 0.2s ease;
+}
+
+.bloom-modal-field input:focus,
+.bloom-modal-field textarea:focus,
+.bloom-modal-field select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.bloom-modal-field textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Modal actions */
+.bloom-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bloom-modal-actions button {
+  flex: 1;
+  padding: 14px;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.bloom-modal-cancel {
+  background: var(--tab);
+  color: var(--text);
+  border: 1px solid var(--line) !important;
+}
+
+.bloom-modal-cancel:hover {
+  background: var(--line);
+}
+
+.bloom-modal-submit {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.bloom-modal-submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.bloom-modal-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Photo remove button */
+.bloom-photo-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-size: 14px;
+  transition: background 0.2s ease;
+}
+
+.bloom-photo-remove:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Desktop modal */
+@media (min-width: 600px) {
+  .bloom-modal-backdrop {
+    align-items: center;
+  }
+
+  .bloom-modal {
+    border-radius: 24px;
+    max-height: 80vh;
+  }
+
+  @keyframes bloom-slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+/* Responsive habit card */
 @media (max-width: 420px) {
-  .bl-habit-card {
-    min-height: 300px;
-    border-radius: 20px;
+  .bloom-habit-card-header {
+    padding: 14px 16px 10px;
   }
 
-  .bl-habit-card.has-timer {
-    min-height: 380px;
+  .bloom-habit-card-name {
+    font-size: 18px;
   }
 
-  .bl-habit-card-content {
-    padding: 20px 16px 16px;
-    gap: 10px;
+  .bloom-habit-card-timer-section,
+  .bloom-habit-card-complete-section {
+    padding: 14px 16px;
+    flex-wrap: wrap;
   }
 
-  .bl-habit-card-check {
-    top: 12px;
-    right: 12px;
-    width: 40px;
-    height: 40px;
+  .bloom-habit-card-divider {
+    margin: 0 16px;
   }
 
-  .bl-habit-card-title {
-    font-size: 20px;
-  }
-
-  .bl-habit-card-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .bl-habit-card-status {
-    font-size: 14px;
-  }
-
-  .bl-habit-card-stats {
-    font-size: 12px;
-    gap: 10px;
-  }
-
-  .bl-habit-card-actions {
-    gap: 6px;
-  }
-
-  .bl-habit-card-btn {
-    min-height: 40px;
+  .bloom-habit-card-btn {
+    padding: 8px 14px;
     font-size: 13px;
-    padding: 0 12px;
   }
 
-  .bl-habit-card-weekstrip {
-    padding: 12px 16px;
-  }
-}
-
-@media (min-width: 768px) {
-  .bl-habit-card {
-    min-height: 380px;
-  }
-
-  .bl-habit-card.has-timer {
-    min-height: 460px;
+  .bloom-modal {
+    padding: 20px;
   }
 }
 
