@@ -1,26 +1,11 @@
 /**
  * Bloom Habit Photography Library
  * AI-generated lifestyle photographs for habit categories
- * Stored in public/images/habits/photos/
+ * Imported as ES modules for reliable serving with Vercel deployment protection.
  */
+import { IMPORTED_PHOTOS } from "./photo-imports";
 
-export const HABIT_PHOTOS: Record<string, string> = {
-  running: "/images/habits/photos/running.jpg",
-  exercise: "/images/habits/photos/exercise.jpg",
-  reading: "/images/habits/photos/reading.jpg",
-  meditation: "/images/habits/photos/meditation.jpg",
-  studying: "/images/habits/photos/studying.jpg",
-  journaling: "/images/habits/photos/journaling.jpg",
-  walking: "/images/habits/photos/walking.jpg",
-  cooking: "/images/habits/photos/cooking.jpg",
-  water: "/images/habits/photos/water.jpg",
-  sleeping: "/images/habits/photos/sleeping.jpg",
-  dancing: "/images/habits/photos/dancing.jpg",
-  prayer: "/images/habits/photos/prayer.jpg",
-  cycling: "/images/habits/photos/cycling.jpg",
-  gardening: "/images/habits/photos/gardening.jpg",
-  fallback: "/images/habits/photos/fallback.jpg",
-};
+export const HABIT_PHOTOS: Record<string, string> = IMPORTED_PHOTOS;
 
 export type HabitPhotoKey = keyof typeof HABIT_PHOTOS;
 
