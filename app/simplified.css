@@ -1248,3 +1248,349 @@
     max-height: 280px;
   }
 }
+
+/* --- 29. Habit Card (Phase 2) -------------------------------------- */
+.bl-habit-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 340px;
+  background: var(--surface);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bl-habit-card.has-timer {
+  min-height: 420px;
+}
+
+/* Background image layer */
+.bl-habit-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.bl-habit-card-img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+/* Gradient scrim for text readability */
+.bl-habit-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(15, 31, 23, 0.95) 0%,
+    rgba(15, 31, 23, 0.75) 35%,
+    rgba(15, 31, 23, 0.45) 65%,
+    rgba(15, 31, 23, 0.25) 100%
+  );
+  pointer-events: none;
+}
+
+/* Light theme scrim */
+.theme-light .bl-habit-card-scrim,
+.theme-system .bl-habit-card-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(26, 43, 32, 0.92) 0%,
+    rgba(26, 43, 32, 0.72) 35%,
+    rgba(26, 43, 32, 0.42) 65%,
+    rgba(26, 43, 32, 0.22) 100%
+  );
+}
+
+@media (prefers-color-scheme: light) {
+  .theme-system .bl-habit-card-scrim {
+    background: linear-gradient(
+      to top,
+      rgba(26, 43, 32, 0.92) 0%,
+      rgba(26, 43, 32, 0.72) 35%,
+      rgba(26, 43, 32, 0.42) 65%,
+      rgba(26, 43, 32, 0.22) 100%
+    );
+  }
+}
+
+/* Completed overlay - subtle dimming */
+.bl-habit-card-done-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(15, 31, 23, 0.35);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.bl-habit-card.done .bl-habit-card-img {
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+/* Content layer */
+.bl-habit-card-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 20px 20px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+/* Top-right completion control */
+.bl-habit-card-check {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(232, 241, 234, 0.5);
+  background: rgba(15, 31, 23, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.bl-habit-card-check svg {
+  stroke: rgba(232, 241, 234, 0.6);
+  transition: all 0.2s ease;
+}
+
+.bl-habit-card-check:hover:not(:disabled) {
+  background: rgba(15, 31, 23, 0.8);
+  border-color: rgba(232, 241, 234, 0.8);
+}
+
+.bl-habit-card-check:hover:not(:disabled) svg {
+  stroke: rgba(232, 241, 234, 0.9);
+}
+
+.bl-habit-card-check.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.bl-habit-card-check.checked svg {
+  stroke: var(--on);
+}
+
+.bl-habit-card-check:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.bl-habit-card-check:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Header with icon + title */
+.bl-habit-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bl-habit-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(183, 228, 168, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bl-habit-card-icon svg {
+  color: var(--accent);
+}
+
+.bl-habit-card-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #E8F1EA;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Status text */
+.bl-habit-card-status {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(232, 241, 234, 0.9);
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.bl-habit-card.done .bl-habit-card-status {
+  color: var(--accent);
+}
+
+/* Stats row */
+.bl-habit-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: rgba(232, 241, 234, 0.75);
+}
+
+.bl-habit-card-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bl-habit-card-stat svg {
+  opacity: 0.8;
+}
+
+/* Timer section */
+.bl-habit-card-timer {
+  margin: 8px 0;
+  padding: 16px;
+  background: rgba(15, 31, 23, 0.7);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+/* Action buttons */
+.bl-habit-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bl-habit-card-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-btn);
+  border: 1px solid rgba(232, 241, 234, 0.3);
+  background: rgba(15, 31, 23, 0.6);
+  backdrop-filter: blur(8px);
+  color: rgba(232, 241, 234, 0.95);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bl-habit-card-btn:hover:not(:disabled) {
+  background: rgba(15, 31, 23, 0.8);
+  border-color: rgba(232, 241, 234, 0.5);
+}
+
+.bl-habit-card-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on);
+}
+
+.bl-habit-card-btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  opacity: 0.9;
+}
+
+.bl-habit-card-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Week strip (outside card) */
+.bl-habit-card-weekstrip {
+  padding: 16px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+/* Responsive adjustments */
+@media (max-width: 420px) {
+  .bl-habit-card {
+    min-height: 300px;
+    border-radius: 20px;
+  }
+
+  .bl-habit-card.has-timer {
+    min-height: 380px;
+  }
+
+  .bl-habit-card-content {
+    padding: 20px 16px 16px;
+    gap: 10px;
+  }
+
+  .bl-habit-card-check {
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .bl-habit-card-title {
+    font-size: 20px;
+  }
+
+  .bl-habit-card-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .bl-habit-card-status {
+    font-size: 14px;
+  }
+
+  .bl-habit-card-stats {
+    font-size: 12px;
+    gap: 10px;
+  }
+
+  .bl-habit-card-actions {
+    gap: 6px;
+  }
+
+  .bl-habit-card-btn {
+    min-height: 40px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+
+  .bl-habit-card-weekstrip {
+    padding: 12px 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .bl-habit-card {
+    min-height: 380px;
+  }
+
+  .bl-habit-card.has-timer {
+    min-height: 460px;
+  }
+}
+
