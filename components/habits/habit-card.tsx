@@ -1,7 +1,6 @@
 "use client";
 
 import { type ReactNode } from "react";
-import Image from "next/image";
 import { getHabitPhotoUrl } from "@/lib/habits/images";
 import type { Habit } from "@/lib/sessions/client";
 
@@ -54,12 +53,11 @@ export function HabitCard({
 
       {/* B. Large photograph */}
       <div className="bloom-habit-card-photo">
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={photoUrl}
           alt={`${habit.name} activity`}
-          fill
           className="bloom-habit-card-img"
-          sizes="(max-width: 520px) calc(100vw - 48px), 480px"
         />
       </div>
 
