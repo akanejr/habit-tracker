@@ -1317,8 +1317,6 @@
 
 .bloom-habit-card-img {
   object-fit: cover;
-  width: 100% !important;
-  height: 100% !important;
 }
 
 .bloom-habit-card.is-completed .bloom-habit-card-img {

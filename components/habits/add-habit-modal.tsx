@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useCallback, type FormEvent } from "react";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 
 type AddHabitModalProps = {
@@ -162,7 +161,8 @@ export function AddHabitModal({
           >
             {imagePreview && (
               <>
-                <Image src={imagePreview} alt="Habit photo preview" fill className="bloom-habit-card-img" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imagePreview} alt="Habit photo preview" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
                 <div className="bloom-photo-upload-overlay">
                   <span>Change photo</span>
                 </div>
