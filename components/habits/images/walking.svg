@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="walkerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Path/trail -->
+  <path d="M 50 260 Q 150 240 250 250 Q 350 260 400 255" stroke="#B7E4A8" stroke-width="3" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M 50 270 Q 150 250 250 260 Q 350 270 400 265" stroke="#B7E4A8" stroke-width="2" fill="none" opacity="0.2" stroke-linecap="round"/>
+  
+  <!-- Walker silhouette -->
+  <g transform="translate(180, 70)">
+    <!-- Head -->
+    <circle cx="40" cy="30" r="18" fill="url(#walkerGrad)"/>
+    
+    <!-- Torso -->
+    <path d="M 32 48 Q 35 90 38 120 L 48 120 Q 50 90 48 48 Z" fill="url(#walkerGrad)"/>
+    
+    <!-- Left arm (relaxed) -->
+    <path d="M 35 55 Q 28 80 25 100 Q 23 105 28 106 Q 32 100 38 78 Z" fill="url(#walkerGrad)"/>
+    
+    <!-- Right arm (relaxed) -->
+    <path d="M 45 55 Q 52 80 55 100 Q 57 105 52 106 Q 48 100 42 78 Z" fill="url(#walkerGrad)"/>
+    
+    <!-- Left leg (forward) -->
+    <path d="M 36 120 Q 32 150 28 180 Q 27 185 32 186 Q 36 180 40 155 Z" fill="url(#walkerGrad)"/>
+    
+    <!-- Right leg (back) -->
+    <path d="M 44 120 Q 48 150 52 180 Q 53 185 48 186 Q 44 180 40 155 Z" fill="url(#walkerGrad)"/>
+    
+    <!-- Feet -->
+    <ellipse cx="30" cy="187" rx="7" ry="4" fill="url(#walkerGrad)"/>
+    <ellipse cx="50" cy="187" rx="7" ry="4" fill="url(#walkerGrad)"/>
+  </g>
+  
+  <!-- Footprints -->
+  <ellipse cx="280" cy="255" rx="8" ry="5" fill="#B7E4A8" opacity="0.4"/>
+  <ellipse cx="310" cy="258" rx="8" ry="5" fill="#B7E4A8" opacity="0.35"/>
+  <ellipse cx="340" cy="260" rx="8" ry="5" fill="#B7E4A8" opacity="0.3"/>
+  
+  <!-- Trees in background -->
+  <g opacity="0.2">
+    <path d="M 80 180 L 85 150 L 90 180 Z" fill="#B7E4A8"/>
+    <rect x="83" y="180" width="4" height="15" fill="#B7E4A8"/>
+    
+    <path d="M 320 170 L 325 140 L 330 170 Z" fill="#B7E4A8"/>
+    <rect x="323" y="170" width="4" height="15" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Decorative elements -->
+  <circle cx="100" cy="80" r="2" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="300" cy="100" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="350" cy="180" r="2" fill="#B7E4A8" opacity="0.3"/>
+</svg>

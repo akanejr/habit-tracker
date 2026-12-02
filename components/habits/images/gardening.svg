@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="plantGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="potGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#8bc87a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6ba85f;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="soilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#6ba85f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4a7842;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Sun rays -->
+  <g transform="translate(320, 60)" opacity="0.3">
+    <circle cx="0" cy="0" r="25" fill="#B7E4A8"/>
+    <line x1="0" y1="-35" x2="0" y2="-45" stroke="#B7E4A8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="25" y1="-25" x2="32" y2="-32" stroke="#B7E4A8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="35" y1="0" x2="45" y2="0" stroke="#B7E4A8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="25" y1="25" x2="32" y2="32" stroke="#B7E4A8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="-25" y1="-25" x2="-32" y2="-32" stroke="#B7E4A8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="-35" y1="0" x2="-45" y2="0" stroke="#B7E4A8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Garden pot -->
+  <g transform="translate(200, 200)">
+    <!-- Pot rim -->
+    <ellipse cx="0" cy="0" rx="60" ry="15" fill="url(#potGrad)" stroke="#4a7842" stroke-width="2"/>
+    
+    <!-- Pot body -->
+    <path d="M -60 0 L -50 60 L 50 60 L 60 0" fill="url(#potGrad)" stroke="#4a7842" stroke-width="2"/>
+    
+    <!-- Pot base -->
+    <ellipse cx="0" cy="60" rx="50" ry="12" fill="#6ba85f" stroke="#4a7842" stroke-width="2"/>
+    
+    <!-- Soil -->
+    <ellipse cx="0" cy="5" rx="55" ry="12" fill="url(#soilGrad)"/>
+    
+    <!-- Soil texture -->
+    <circle cx="-20" cy="3" r="3" fill="#4a7842" opacity="0.5"/>
+    <circle cx="15" cy="6" r="2.5" fill="#4a7842" opacity="0.5"/>
+    <circle cx="-10" cy="8" r="2" fill="#4a7842" opacity="0.5"/>
+    <circle cx="25" cy="2" r="2.5" fill="#4a7842" opacity="0.5"/>
+  </g>
+  
+  <!-- Main plant -->
+  <g transform="translate(200, 180)">
+    <!-- Stem -->
+    <path d="M 0 0 Q -5 -30 -3 -60 Q 0 -90 5 -120" stroke="url(#plantGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    
+    <!-- Leaves -->
+    <ellipse cx="-15" cy="-40" rx="20" ry="10" fill="url(#plantGrad)" transform="rotate(-30 -15 -40)"/>
+    <ellipse cx="18" cy="-60" rx="22" ry="11" fill="url(#plantGrad)" transform="rotate(25 18 -60)"/>
+    <ellipse cx="-12" cy="-85" rx="18" ry="9" fill="url(#plantGrad)" transform="rotate(-40 -12 -85)"/>
+    <ellipse cx="15" cy="-100" rx="20" ry="10" fill="url(#plantGrad)" transform="rotate(35 15 -100)"/>
+    
+    <!-- Leaf veins -->
+    <line x1="-15" y1="-40" x2="-5" y2="-35" stroke="#6ba85f" stroke-width="1" opacity="0.5"/>
+    <line x1="18" y1="-60" x2="8" y2="-55" stroke="#6ba85f" stroke-width="1" opacity="0.5"/>
+    <line x1="-12" y1="-85" x2="-2" y2="-80" stroke="#6ba85f" stroke-width="1" opacity="0.5"/>
+    <line x1="15" y1="-100" x2="5" y2="-95" stroke="#6ba85f" stroke-width="1" opacity="0.5"/>
+    
+    <!-- Flower/bud at top -->
+    <circle cx="5" cy="-120" r="8" fill="#B7E4A8" stroke="#8bc87a" stroke-width="2"/>
+    <circle cx="5" cy="-120" r="4" fill="#F2F5F0" opacity="0.6"/>
+  </g>
+  
+  <!-- Small plants -->
+  <g transform="translate(140, 195)" opacity="0.7">
+    <path d="M 0 0 Q -2 -15 0 -30" stroke="url(#plantGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-8" cy="-15" rx="10" ry="5" fill="url(#plantGrad)" transform="rotate(-25 -8 -15)"/>
+    <ellipse cx="7" cy="-22" rx="11" ry="5.5" fill="url(#plantGrad)" transform="rotate(20 7 -22)"/>
+  </g>
+  
+  <g transform="translate(260, 195)" opacity="0.7">
+    <path d="M 0 0 Q 2 -15 0 -30" stroke="url(#plantGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="8" cy="-15" rx="10" ry="5" fill="url(#plantGrad)" transform="rotate(25 8 -15)"/>
+    <ellipse cx="-7" cy="-22" rx="11" ry="5.5" fill="url(#plantGrad)" transform="rotate(-20 -7 -22)"/>
+  </g>
+  
+  <!-- Watering can -->
+  <g transform="translate(90, 180) rotate(-15)">
+    <!-- Can body -->
+    <rect x="0" y="0" width="40" height="30" rx="5" fill="url(#plantGrad)" stroke="#6ba85f" stroke-width="2"/>
+    
+    <!-- Handle -->
+    <path d="M 5 0 Q 5 -15 20 -15 Q 35 -15 35 0" stroke="#8bc87a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    
+    <!-- Spout -->
+    <path d="M 40 10 L 55 5 L 55 15 Z" fill="#8bc87a" stroke="#6ba85f" stroke-width="1.5"/>
+    
+    <!-- Water drops -->
+    <circle cx="58" cy="18" r="2" fill="#B7E4A8" opacity="0.6"/>
+    <circle cx="62" cy="22" r="1.5" fill="#B7E4A8" opacity="0.5"/>
+    <circle cx="60" cy="26" r="2" fill="#B7E4A8" opacity="0.4"/>
+  </g>
+  
+  <!-- Garden tools -->
+  <g transform="translate(300, 220)" opacity="0.6">
+    <!-- Trowel -->
+    <rect x="0" y="0" width="6" height="25" rx="3" fill="#8bc87a"/>
+    <path d="M -8 25 L 14 25 L 3 40 Z" fill="#B7E4A8" stroke="#6ba85f" stroke-width="1.5"/>
+  </g>
+  
+  <!-- Decorative elements -->
+  <circle cx="80" cy="100" r="3" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="120" cy="120" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="340" cy="180" r="2" fill="#B7E4A8" opacity="0.3"/>
+  <circle cx="70" cy="240" r="2.5" fill="#B7E4A8" opacity="0.35"/>
+  
+  <!-- Butterfly -->
+  <g transform="translate(280, 100)" opacity="0.5">
+    <ellipse cx="-8" cy="0" rx="8" ry="5" fill="#B7E4A8" transform="rotate(-20 -8 0)"/>
+    <ellipse cx="8" cy="0" rx="8" ry="5" fill="#B7E4A8" transform="rotate(20 8 0)"/>
+    <ellipse cx="-6" cy="5" rx="6" ry="4" fill="#8bc87a" transform="rotate(-15 -6 5)"/>
+    <ellipse cx="6" cy="5" rx="6" ry="4" fill="#8bc87a" transform="rotate(15 6 5)"/>
+    <line x1="0" y1="-5" x2="0" y2="10" stroke="#6ba85f" stroke-width="1.5"/>
+  </g>
+  
+  <!-- Sparkles -->
+  <g transform="translate(150, 80)" opacity="0.6">
+    <line x1="0" y1="-5" x2="0" y2="5" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-5" y1="0" x2="5" y2="0" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="figureGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:0.5" />
+      <stop offset="70%" style="stop-color:#B7E4A8;stop-opacity:0.2" />
+      <stop offset="100%" style="stop-color:#B7E4A8;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Meditation aura -->
+  <ellipse cx="200" cy="160" rx="120" ry="120" fill="url(#aura)"/>
+  
+  <!-- Meditating figure -->
+  <g transform="translate(200, 140)">
+    <!-- Head -->
+    <circle cx="0" cy="-40" r="22" fill="url(#figureGrad)"/>
+    
+    <!-- Torso -->
+    <path d="M -18 -18 Q -20 20 -15 50 L 15 50 Q 20 20 18 -18 Z" fill="url(#figureGrad)"/>
+    
+    <!-- Left arm (resting on knee) -->
+    <path d="M -18 -10 Q -35 5 -45 25 Q -48 30 -43 32 Q -35 28 -20 15 Z" fill="url(#figureGrad)"/>
+    
+    <!-- Right arm (resting on knee) -->
+    <path d="M 18 -10 Q 35 5 45 25 Q 48 30 43 32 Q 35 28 20 15 Z" fill="url(#figureGrad)"/>
+    
+    <!-- Left leg (lotus position) -->
+    <path d="M -15 50 Q -40 55 -50 65 Q -45 70 -35 68 Q -20 62 -5 55 Z" fill="url(#figureGrad)"/>
+    
+    <!-- Right leg (lotus position) -->
+    <path d="M 15 50 Q 40 55 50 65 Q 45 70 35 68 Q 20 62 5 55 Z" fill="url(#figureGrad)"/>
+    
+    <!-- Hands (mudra position) -->
+    <circle cx="-43" cy="30" r="5" fill="url(#figureGrad)"/>
+    <circle cx="43" cy="30" r="5" fill="url(#figureGrad)"/>
+  </g>
+  
+  <!-- Energy circles -->
+  <circle cx="200" cy="160" r="80" fill="none" stroke="#B7E4A8" stroke-width="1" opacity="0.3"/>
+  <circle cx="200" cy="160" r="100" fill="none" stroke="#B7E4A8" stroke-width="1" opacity="0.2"/>
+  <circle cx="200" cy="160" r="120" fill="none" stroke="#B7E4A8" stroke-width="1" opacity="0.1"/>
+  
+  <!-- Floating particles -->
+  <circle cx="120" cy="100" r="3" fill="#B7E4A8" opacity="0.6"/>
+  <circle cx="280" cy="120" r="2.5" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="150" cy="200" r="2" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="250" cy="220" r="3" fill="#B7E4A8" opacity="0.45"/>
+  <circle cx="100" cy="180" r="2" fill="#B7E4A8" opacity="0.35"/>
+  <circle cx="300" cy="190" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  
+  <!-- Zen stones -->
+  <g transform="translate(80, 240)" opacity="0.4">
+    <ellipse cx="0" cy="0" rx="15" ry="10" fill="#B7E4A8"/>
+    <ellipse cx="20" cy="5" rx="12" ry="8" fill="#8bc87a"/>
+  </g>
+  
+  <g transform="translate(320, 245)" opacity="0.4">
+    <ellipse cx="0" cy="0" rx="14" ry="9" fill="#B7E4A8"/>
+    <ellipse cx="-18" cy="3" rx="11" ry="7" fill="#8bc87a"/>
+  </g>
+  
+  <!-- Lotus petals (subtle) -->
+  <g transform="translate(200, 210)" opacity="0.3">
+    <ellipse cx="-30" cy="0" rx="8" ry="15" fill="#B7E4A8" transform="rotate(-30 -30 0)"/>
+    <ellipse cx="-15" cy="-5" rx="8" ry="15" fill="#B7E4A8" transform="rotate(-15 -15 -5)"/>
+    <ellipse cx="0" cy="-8" rx="8" ry="15" fill="#B7E4A8"/>
+    <ellipse cx="15" cy="-5" rx="8" ry="15" fill="#B7E4A8" transform="rotate(15 15 -5)"/>
+    <ellipse cx="30" cy="0" rx="8" ry="15" fill="#B7E4A8" transform="rotate(30 30 0)"/>
+  </g>
+</svg>

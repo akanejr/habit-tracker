@@ -28,7 +28,7 @@ export async function executeDemo(command: Command): Promise<void> {
   const getHabit = (id: string) => { const h = s.habits.find(h => h.id === id); if (!h) throw new Error('Habit not found'); return h; };
   const version = (h: Habit, baseline = false) => { s.versions.push({ id: s.versions.length + 1, habit_id: h.id, user_id: USER, recorded_at: timestamp, is_baseline: baseline, name: h.name, description: h.description, frequency: h.frequency, target_per_week: h.target_per_week, preferred_time: h.preferred_time, color: h.color, icon: h.icon, is_active: h.is_active }); };
   if (command.kind === 'habit_create') {
-    const h: Habit = { id: crypto.randomUUID(), user_id: USER, name: command.name, description: command.description, preferred_time: command.time, frequency: 'daily', target_per_week: null, color: null, icon: null, is_active: true, created_at: timestamp, updated_at: timestamp };
+    const h: Habit = { id: crypto.randomUUID(), user_id: USER, name: command.name, description: command.description, preferred_time: command.time, frequency: 'daily', target_per_week: null, color: null, icon: null, image_key: null, is_active: true, created_at: timestamp, updated_at: timestamp };
     s.habits.push(h); version(h, true);
   } else if (command.kind === 'habit_update') {
     const h = getHabit(command.habit); if (!h.is_active) throw new Error('Archived habit');

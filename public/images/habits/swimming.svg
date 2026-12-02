@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:0.8" />
+    </linearGradient>
+    <linearGradient id="swimmerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Water surface -->
+  <path d="M 0 180 Q 50 175 100 180 Q 150 185 200 180 Q 250 175 300 180 Q 350 185 400 180 L 400 300 L 0 300 Z" fill="url(#waterGrad)"/>
+  
+  <!-- Water waves -->
+  <path d="M 0 185 Q 50 180 100 185 Q 150 190 200 185 Q 250 180 300 185 Q 350 190 400 185" stroke="#B7E4A8" stroke-width="2" fill="none" opacity="0.4"/>
+  <path d="M 0 195 Q 50 190 100 195 Q 150 200 200 195 Q 250 190 300 195 Q 350 200 400 195" stroke="#B7E4A8" stroke-width="1.5" fill="none" opacity="0.3"/>
+  <path d="M 0 205 Q 50 200 100 205 Q 150 210 200 205 Q 250 200 300 205 Q 350 210 400 205" stroke="#B7E4A8" stroke-width="1" fill="none" opacity="0.2"/>
+  
+  <!-- Swimmer -->
+  <g transform="translate(180, 150)">
+    <!-- Head -->
+    <circle cx="0" cy="0" r="18" fill="url(#swimmerGrad)"/>
+    
+    <!-- Goggles -->
+    <ellipse cx="-8" cy="-2" rx="6" ry="4" fill="#1e4a2a" opacity="0.6"/>
+    <ellipse cx="8" cy="-2" rx="6" ry="4" fill="#1e4a2a" opacity="0.6"/>
+    <line x1="-2" y1="-2" x2="2" y2="-2" stroke="#1e4a2a" stroke-width="1.5"/>
+    
+    <!-- Body (torso) -->
+    <ellipse cx="30" cy="10" rx="40" ry="15" fill="url(#swimmerGrad)" transform="rotate(-10 30 10)"/>
+    
+    <!-- Left arm (extended forward) -->
+    <path d="M 10 5 Q 40 -10 70 -5 Q 75 -3 70 0 Q 40 -5 15 10 Z" fill="url(#swimmerGrad)"/>
+    
+    <!-- Right arm (pulling back) -->
+    <path d="M 15 15 Q 0 25 -15 30 Q -20 32 -15 35 Q 5 28 20 18 Z" fill="url(#swimmerGrad)"/>
+    
+    <!-- Legs -->
+    <path d="M 65 15 Q 80 20 95 25 Q 100 27 95 30 Q 80 25 70 20 Z" fill="url(#swimmerGrad)"/>
+    <path d="M 65 18 Q 80 25 95 30 Q 100 32 95 35 Q 80 30 70 23 Z" fill="url(#swimmerGrad)"/>
+  </g>
+  
+  <!-- Splash effects -->
+  <g transform="translate(250, 175)" opacity="0.6">
+    <circle cx="0" cy="0" r="3" fill="#B7E4A8"/>
+    <circle cx="10" cy="-5" r="2" fill="#B7E4A8"/>
+    <circle cx="-8" cy="-3" r="2.5" fill="#B7E4A8"/>
+    <circle cx="5" cy="-10" r="1.5" fill="#B7E4A8"/>
+    <circle cx="-5" cy="-8" r="2" fill="#B7E4A8"/>
+  </g>
+  
+  <g transform="translate(160, 170)" opacity="0.5">
+    <circle cx="0" cy="0" r="2.5" fill="#B7E4A8"/>
+    <circle cx="-10" cy="-3" r="2" fill="#B7E4A8"/>
+    <circle cx="8" cy="-5" r="1.5" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Lane lines -->
+  <g opacity="0.3">
+    <line x1="50" y1="180" x2="50" y2="300" stroke="#B7E4A8" stroke-width="2" stroke-dasharray="8,8"/>
+    <line x1="350" y1="180" x2="350" y2="300" stroke="#B7E4A8" stroke-width="2" stroke-dasharray="8,8"/>
+  </g>
+  
+  <!-- Bubbles -->
+  <circle cx="220" cy="160" r="4" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="230" cy="155" r="3" fill="#B7E4A8" opacity="0.35"/>
+  <circle cx="215" cy="150" r="2.5" fill="#B7E4A8" opacity="0.3"/>
+  <circle cx="225" cy="145" r="2" fill="#B7E4A8" opacity="0.25"/>
+  
+  <!-- Decorative elements -->
+  <circle cx="80" cy="100" r="3" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="320" cy="90" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="340" cy="130" r="2" fill="#B7E4A8" opacity="0.3"/>
+  
+  <!-- Light rays through water -->
+  <g opacity="0.2">
+    <line x1="150" y1="180" x2="140" y2="250" stroke="#B7E4A8" stroke-width="3"/>
+    <line x1="200" y1="180" x2="195" y2="260" stroke="#B7E4A8" stroke-width="3"/>
+    <line x1="250" y1="180" x2="255" y2="250" stroke="#B7E4A8" stroke-width="3"/>
+  </g>
+</svg>

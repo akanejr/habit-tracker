@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="pageGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F2F5F0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#E8EDE6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Soft glow -->
+  <ellipse cx="200" cy="160" rx="130" ry="90" fill="#B7E4A8" opacity="0.15"/>
+  
+  <!-- Open book -->
+  <g transform="translate(120, 100)">
+    <!-- Left page -->
+    <path d="M 80 0 Q 40 5 0 15 L 0 120 Q 40 110 80 105 Z" fill="url(#pageGrad)" stroke="#8bc87a" stroke-width="1.5"/>
+    
+    <!-- Right page -->
+    <path d="M 80 0 Q 120 5 160 15 L 160 120 Q 120 110 80 105 Z" fill="url(#pageGrad)" stroke="#8bc87a" stroke-width="1.5"/>
+    
+    <!-- Spine -->
+    <line x1="80" y1="0" x2="80" y2="105" stroke="#8bc87a" stroke-width="2"/>
+    
+    <!-- Text lines - left page -->
+    <line x1="15" y1="30" x2="65" y2="28" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="15" y1="45" x2="65" y2="43" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="15" y1="60" x2="65" y2="58" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="15" y1="75" x2="65" y2="73" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="15" y1="90" x2="50" y2="88" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    
+    <!-- Text lines - right page -->
+    <line x1="95" y1="30" x2="145" y2="28" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="95" y1="45" x2="145" y2="43" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="95" y1="60" x2="145" y2="58" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="95" y1="75" x2="145" y2="73" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    <line x1="95" y1="90" x2="130" y2="88" stroke="#2D6B3F" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+    
+    <!-- Book cover edges -->
+    <path d="M -5 10 Q 40 15 80 10 Q 120 15 165 10 L 165 125 Q 120 115 80 110 Q 40 115 -5 125 Z" fill="none" stroke="url(#bookGrad)" stroke-width="3"/>
+  </g>
+  
+  <!-- Reading glasses -->
+  <g transform="translate(240, 180) rotate(-15)">
+    <circle cx="0" cy="0" r="15" fill="none" stroke="#B7E4A8" stroke-width="2.5"/>
+    <circle cx="35" cy="0" r="15" fill="none" stroke="#B7E4A8" stroke-width="2.5"/>
+    <path d="M 15 0 Q 17.5 -5 20 0" fill="none" stroke="#B7E4A8" stroke-width="2"/>
+    <line x1="-15" y1="0" x2="-25" y2="-5" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round"/>
+    <line x1="50" y1="0" x2="60" y2="-5" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Decorative elements -->
+  <circle cx="80" cy="80" r="3" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="320" cy="100" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="340" cy="220" r="2" fill="#B7E4A8" opacity="0.3"/>
+  <circle cx="70" cy="230" r="2.5" fill="#B7E4A8" opacity="0.35"/>
+  
+  <!-- Bookmark -->
+  <path d="M 200 95 L 205 95 L 205 130 L 202.5 125 L 200 130 Z" fill="#B7E4A8" opacity="0.6"/>
+</svg>

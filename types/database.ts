@@ -58,6 +58,7 @@ export interface Database {
           preferred_time: string | null;
           color: string | null;
           icon: string | null;
+          image_key: string | null;
           is_active: boolean;
           created_at: string;
           updated_at: string;
@@ -72,6 +73,7 @@ export interface Database {
           preferred_time?: string | null;
           color?: string | null;
           icon?: string | null;
+          image_key?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -86,6 +88,7 @@ export interface Database {
           preferred_time?: string | null;
           color?: string | null;
           icon?: string | null;
+          image_key?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;

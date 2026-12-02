@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#B7E4A8;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Achievement glow -->
+  <ellipse cx="200" cy="150" rx="130" ry="100" fill="url(#glow)"/>
+  
+  <!-- Graduation cap -->
+  <g transform="translate(200, 120)">
+    <!-- Cap top (mortarboard) -->
+    <polygon points="-60,-10 0,-25 60,-10 0,5" fill="url(#capGrad)" stroke="#6ba85f" stroke-width="2"/>
+    
+    <!-- Cap base -->
+    <ellipse cx="0" cy="5" rx="50" ry="15" fill="#8bc87a" stroke="#6ba85f" stroke-width="2"/>
+    
+    <!-- Button on top -->
+    <circle cx="0" cy="-25" r="4" fill="#B7E4A8" stroke="#6ba85f" stroke-width="1.5"/>
+    
+    <!-- Tassel -->
+    <path d="M 0 -25 Q 25 -20 35 -5 Q 38 0 35 5" stroke="#B7E4A8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="32" y="5" width="6" height="15" rx="3" fill="#B7E4A8" stroke="#6ba85f" stroke-width="1"/>
+    <line x1="33" y1="8" x2="37" y2="8" stroke="#6ba85f" stroke-width="0.8"/>
+    <line x1="33" y1="12" x2="37" y2="12" stroke="#6ba85f" stroke-width="0.8"/>
+    <line x1="33" y1="16" x2="37" y2="16" stroke="#6ba85f" stroke-width="0.8"/>
+  </g>
+  
+  <!-- Stack of books -->
+  <g transform="translate(120, 180)">
+    <!-- Bottom book -->
+    <rect x="0" y="30" width="80" height="18" rx="2" fill="#8bc87a" stroke="#6ba85f" stroke-width="1.5"/>
+    <line x1="5" y1="39" x2="75" y2="39" stroke="#B7E4A8" stroke-width="1" opacity="0.5"/>
+    
+    <!-- Middle book -->
+    <rect x="5" y="12" width="75" height="18" rx="2" fill="#B7E4A8" stroke="#8bc87a" stroke-width="1.5"/>
+    <line x1="10" y1="21" x2="75" y2="21" stroke="#2D6B3F" stroke-width="1" opacity="0.3"/>
+    
+    <!-- Top book -->
+    <rect x="10" y="-6" width="70" height="18" rx="2" fill="url(#bookGrad)" stroke="#6ba85f" stroke-width="1.5"/>
+    <line x1="15" y1="3" x2="75" y2="3" stroke="#2D6B3F" stroke-width="1" opacity="0.3"/>
+    
+    <!-- Book details -->
+    <rect x="20" y="35" width="15" height="3" rx="1" fill="#2D6B3F" opacity="0.4"/>
+    <rect x="25" y="17" width="12" height="3" rx="1" fill="#2D6B3F" opacity="0.3"/>
+  </g>
+  
+  <!-- Diploma/Certificate -->
+  <g transform="translate(240, 190)">
+    <!-- Rolled diploma -->
+    <ellipse cx="0" cy="0" rx="35" ry="12" fill="url(#bookGrad)" stroke="#6ba85f" stroke-width="1.5"/>
+    <ellipse cx="0" cy="0" rx="30" ry="8" fill="#F2F5F0" opacity="0.5"/>
+    
+    <!-- Ribbon -->
+    <path d="M -5 12 L -10 25 L -5 22 L 0 25 L 5 22 L 10 25 L 5 12" fill="#B7E4A8" stroke="#6ba85f" stroke-width="1"/>
+    <circle cx="0" cy="10" r="5" fill="#8bc87a" stroke="#6ba85f" stroke-width="1"/>
+    
+    <!-- Seal -->
+    <circle cx="0" cy="10" r="3" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Stars/achievements -->
+  <g transform="translate(100, 100)" opacity="0.6">
+    <polygon points="0,-12 3,-4 12,-4 5,2 7,11 0,6 -7,11 -5,2 -12,-4 -3,-4" fill="#B7E4A8"/>
+  </g>
+  
+  <g transform="translate(300, 110)" opacity="0.5">
+    <polygon points="0,-10 2.5,-3.5 10,-3.5 4,1.5 6,9 0,5 -6,9 -4,1.5 -10,-3.5 -2.5,-3.5" fill="#B7E4A8"/>
+  </g>
+  
+  <g transform="translate(320, 160)" opacity="0.4">
+    <polygon points="0,-8 2,-2.5 8,-2.5 3,1 5,7 0,4 -5,7 -3,1 -8,-2.5 -2,-2.5" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Light bulb (knowledge) -->
+  <g transform="translate(80, 140)" opacity="0.5">
+    <circle cx="0" cy="0" r="12" fill="#B7E4A8"/>
+    <rect x="-4" y="12" width="8" height="6" rx="2" fill="#8bc87a"/>
+    <line x1="-2" y1="15" x2="2" y2="15" stroke="#6ba85f" stroke-width="1"/>
+    <line x1="-2" y1="17" x2="2" y2="17" stroke="#6ba85f" stroke-width="1"/>
+  </g>
+  
+  <!-- Decorative elements -->
+  <circle cx="90" cy="80" r="3" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="320" cy="80" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="340" cy="230" r="2" fill="#B7E4A8" opacity="0.3"/>
+  <circle cx="70" cy="240" r="2.5" fill="#B7E4A8" opacity="0.35"/>
+  
+  <!-- Sparkles -->
+  <g transform="translate(150, 80)" opacity="0.6">
+    <line x1="0" y1="-6" x2="0" y2="6" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round"/>
+    <line x1="-6" y1="0" x2="6" y2="0" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  
+  <g transform="translate(280, 90)" opacity="0.5">
+    <line x1="0" y1="-5" x2="0" y2="5" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-5" y1="0" x2="5" y2="0" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>
