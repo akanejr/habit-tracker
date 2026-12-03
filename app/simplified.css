@@ -1250,241 +1250,254 @@
 }
 
 
-/* --- 29. Habit Card (Phase 3 — Premium Design) --------------------- */
-.bloom-habit-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 16px;
-  transition: box-shadow 0.2s ease;
-}
 
-.bloom-habit-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.bloom-habit-card.is-completed {
-  opacity: 0.85;
-}
-
-/* A. Header */
-.bloom-habit-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px 12px;
-}
-
-.bloom-habit-card-name {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.3;
-}
-
-.bloom-habit-card-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--accent);
-  background: rgba(183, 228, 168, 0.1);
-  padding: 4px 10px;
-  border-radius: 20px;
-  flex-shrink: 0;
-}
-
-.bloom-habit-card-badge.streak {
-  color: var(--muted);
-  background: rgba(169, 194, 177, 0.1);
-}
-
-/* B. Photograph */
-.bloom-habit-card-photo {
+/* --- 29. V2 Habit Image Card (168px, spec-exact) -------------------- */
+.bloom-v2-card {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 168px;
+  border-radius: 24px;
   overflow: hidden;
-  background: var(--tab);
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.bloom-habit-card-photo img {
+.bloom-v2-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bloom-v2-card:active {
+  transform: scale(0.985);
+}
+
+/* Background image layer */
+.bloom-v2-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.bloom-v2-card-img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.bloom-habit-card.is-completed .bloom-habit-card-img {
-  opacity: 0.65;
-  filter: grayscale(20%);
+/* Scrim — required on every card, both themes, always white text */
+.bloom-v2-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.35) 40%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+  pointer-events: none;
 }
 
-/* Active timer within card */
-.bloom-habit-card-active-timer {
-  padding: 16px 20px;
-  background: var(--tab);
-  border-bottom: 1px solid var(--line);
-}
-
-/* C. Timer section */
-.bloom-habit-card-timer-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-}
-
-.bloom-habit-card-timer-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.bloom-habit-card-section-title {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 2px;
-}
-
-.bloom-habit-card-section-desc {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* D. Divider */
-.bloom-habit-card-divider {
-  height: 1px;
-  background: var(--line);
-  margin: 0 20px;
-}
-
-/* E. Manual completion section */
-.bloom-habit-card-complete-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-}
-
-.bloom-habit-card-complete-text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Buttons */
-.bloom-habit-card-btn {
+/* Start timer pill — top left */
+.bloom-v2-card-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 10px 18px;
-  border-radius: var(--radius-btn);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-  min-height: 40px;
-  border: none;
+  transition: background 0.2s ease;
 }
 
-.bloom-habit-card-btn:disabled {
+.bloom-v2-card-pill:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.bloom-v2-card-pill:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.bloom-habit-card-btn-outline {
-  background: transparent;
-  border: 1px solid var(--ring);
-  color: var(--text);
+.bloom-v2-card-pill-active {
+  cursor: default;
 }
 
-.bloom-habit-card-btn-outline:hover:not(:disabled) {
-  background: var(--line);
-  border-color: var(--muted);
-}
-
-.bloom-habit-card-btn-done {
+.bloom-v2-card-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--accent);
-  color: var(--on);
-  border: none;
+  animation: bloom-pulse 1.5s ease-in-out infinite;
 }
 
-.bloom-habit-card-btn-done:hover:not(:disabled) {
-  opacity: 0.9;
+@keyframes bloom-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
-.bloom-habit-card-btn-done.completed {
-  background: var(--ring);
-  color: var(--muted);
+/* Title + meta — bottom left */
+.bloom-v2-card-info {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  right: 72px;
+  z-index: 2;
+  pointer-events: none;
 }
 
-/* --- 30. Today Screen — All Habits List ----------------------------- */
-.bloom-today-list {
+.bloom-v2-card-title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fff;
+  margin: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bloom-v2-card-meta {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 4px 0 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.bloom-v2-card.is-done .bloom-v2-card-meta {
+  color: var(--accent);
+}
+
+/* Completion check — bottom right, 56px circle */
+.bloom-v2-card-check {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.bloom-today-empty {
-  text-align: center;
-  padding: 40px 20px;
-}
-
-.bloom-today-empty p {
-  color: var(--muted);
-  margin: 8px 0;
-}
-
-/* Add Habit button */
-.bloom-add-habit-btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.bloom-v2-card-check svg {
+  stroke: #fff;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+}
+
+.bloom-v2-card-check:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.bloom-v2-card-check:hover:not(:disabled) svg {
+  opacity: 1;
+}
+
+.bloom-v2-card-check.done {
   background: var(--accent);
-  color: var(--on);
-  border: none;
-  border-radius: var(--radius-btn);
+  border-color: var(--accent);
+}
+
+.bloom-v2-card-check.done svg {
+  stroke: var(--on);
+  opacity: 1;
+}
+
+.bloom-v2-card-check:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.bloom-v2-card-check:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Timer slot (hidden by default, shown on takeover) */
+.bloom-v2-card-timer-slot {
+  display: none;
+}
+
+/* --- 30. Today Screen — V2 ----------------------------------------- */
+.bloom-v2-today-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.bloom-v2-empty {
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.bloom-v2-empty p {
+  color: var(--muted);
+  font-size: 16px;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.bloom-v2-all-done {
+  text-align: center;
+  padding: 40px 20px 20px;
+}
+
+.bloom-v2-all-done p {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--accent);
+  margin: 0;
+}
+
+.bloom-v2-add-link {
+  display: block;
+  text-align: center;
+  padding: 16px 0 8px;
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 500;
+  color: var(--accent);
+  background: none;
+  border: none;
   cursor: pointer;
   transition: opacity 0.2s ease;
-  margin: 16px 0;
 }
 
-.bloom-add-habit-btn:hover:not(:disabled) {
-  opacity: 0.9;
+.bloom-v2-add-link:hover {
+  opacity: 0.8;
 }
 
-.bloom-add-habit-btn:disabled {
+.bloom-v2-add-link:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* Daily summary */
-.bloom-daily-summary {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 8px 0 16px;
-  line-height: 1.5;
 }
 
 /* --- 31. Add Habit Modal ------------------------------------------- */
@@ -1561,13 +1574,12 @@
   gap: 16px;
 }
 
-/* Photo upload area */
 .bloom-photo-upload {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 2px dashed var(--ring);
-  border-radius: var(--radius-card);
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1581,7 +1593,6 @@
 
 .bloom-photo-upload:hover {
   border-color: var(--accent);
-  background: var(--line);
 }
 
 .bloom-photo-upload.has-image {
@@ -1632,14 +1643,24 @@
   opacity: 0.7;
 }
 
-.bloom-photo-upload input[type="file"] {
+.bloom-photo-remove {
   position: absolute;
-  inset: 0;
-  opacity: 0;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-size: 14px;
 }
 
-/* Form fields */
 .bloom-modal-field {
   display: flex;
   flex-direction: column;
@@ -1658,7 +1679,7 @@
   padding: 12px 14px;
   background: var(--tab);
   border: 1px solid var(--line);
-  border-radius: var(--radius-btn);
+  border-radius: 14px;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -1677,7 +1698,6 @@
   min-height: 80px;
 }
 
-/* Modal actions */
 .bloom-modal-actions {
   display: flex;
   gap: 10px;
@@ -1687,7 +1707,7 @@
 .bloom-modal-actions button {
   flex: 1;
   padding: 14px;
-  border-radius: var(--radius-btn);
+  border-radius: 14px;
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 500;
@@ -1700,10 +1720,6 @@
   background: var(--tab);
   color: var(--text);
   border: 1px solid var(--line) !important;
-}
-
-.bloom-modal-cancel:hover {
-  background: var(--line);
 }
 
 .bloom-modal-submit {
@@ -1720,77 +1736,19 @@
   cursor: not-allowed;
 }
 
-/* Photo remove button */
-.bloom-photo-remove {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  font-size: 14px;
-  transition: background 0.2s ease;
-}
-
-.bloom-photo-remove:hover {
-  background: rgba(0, 0, 0, 0.8);
-}
-
-/* Desktop modal */
 @media (min-width: 600px) {
   .bloom-modal-backdrop {
     align-items: center;
   }
-
   .bloom-modal {
     border-radius: 24px;
     max-height: 80vh;
   }
-
   @keyframes bloom-slide-up {
     from { transform: translateY(20px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
 }
-
-/* Responsive habit card */
-@media (max-width: 420px) {
-  .bloom-habit-card-header {
-    padding: 14px 16px 10px;
-  }
-
-  .bloom-habit-card-name {
-    font-size: 18px;
-  }
-
-  .bloom-habit-card-timer-section,
-  .bloom-habit-card-complete-section {
-    padding: 14px 16px;
-    flex-wrap: wrap;
-  }
-
-  .bloom-habit-card-divider {
-    margin: 0 16px;
-  }
-
-  .bloom-habit-card-btn {
-    padding: 8px 14px;
-    font-size: 13px;
-  }
-
-  .bloom-modal {
-    padding: 20px;
-  }
-}
-
 
 /* --- 32. Progress Dashboard ---------------------------------------- */
 .bloom-progress-week-nav {
@@ -1803,7 +1761,7 @@
 .bloom-progress-nav-btn {
   background: none;
   border: 1px solid var(--line);
-  border-radius: var(--radius-btn);
+  border-radius: 14px;
   color: var(--muted);
   font-size: 14px;
   padding: 8px 14px;
@@ -1838,7 +1796,7 @@
 .bloom-progress-stat {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: 18px;
   padding: 16px 12px;
   text-align: center;
   display: flex;
@@ -1864,7 +1822,7 @@
 .bloom-progress-habits-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: 24px;
   padding: 20px;
   margin-bottom: 16px;
 }
@@ -1917,7 +1875,7 @@
 .bloom-progress-bar {
   width: 100%;
   border-radius: 6px;
-  background: var(--ring);
+  background: var(--bar);
   transition: height 0.4s ease;
 }
 
@@ -1933,7 +1891,6 @@
 .bloom-progress-habits-list {
   display: flex;
   flex-direction: column;
-  gap: 0;
 }
 
 .bloom-progress-habit-row {
@@ -1961,7 +1918,7 @@
   white-space: nowrap;
 }
 
-/* --- 33. Settings Screen (Premium) --------------------------------- */
+/* --- 33. Settings Screen ------------------------------------------- */
 .bloom-settings-group {
   margin-bottom: 24px;
 }
@@ -1979,7 +1936,7 @@
 .bloom-settings-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: 24px;
   overflow: hidden;
 }
 
@@ -2019,7 +1976,6 @@
   flex-shrink: 0;
 }
 
-/* Theme selector */
 .bloom-theme-seg {
   display: flex;
   background: var(--tab);
@@ -2049,13 +2005,12 @@
   color: var(--text);
 }
 
-/* Settings links/buttons */
 .bloom-settings-link {
   font-size: 14px;
   color: var(--muted);
   text-decoration: none;
   padding: 6px 12px;
-  border-radius: var(--radius-btn);
+  border-radius: 14px;
   border: 1px solid var(--line);
   background: none;
   cursor: pointer;
@@ -2085,10 +2040,23 @@
   padding-bottom: 16px;
 }
 
-/* Responsive progress */
+/* --- 34. Responsive ------------------------------------------------ */
 @media (max-width: 420px) {
+  .bloom-v2-card-title {
+    font-size: 24px;
+  }
+
+  .bloom-v2-card-check {
+    width: 48px;
+    height: 48px;
+  }
+
+  .bloom-v2-card-check svg {
+    width: 22px;
+    height: 22px;
+  }
+
   .bloom-progress-stats {
-    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
 
