@@ -6,9 +6,12 @@ import {
   getCategories,
   getHabitsByCategory,
   searchHabits,
+  getPopularHabits,
+  getCategoryById,
   type CatalogCategory,
   type CatalogHabit,
 } from "@/lib/habits/catalog";
+import { getHabitPhotoUrl } from "@/lib/habits/images";
 
 type DiscoverHabitsModalProps = {
   userId: string;
@@ -25,7 +28,7 @@ type DiscoverHabitsModalProps = {
   }) => Promise<void>;
 };
 
-type View = "categories" | "category-detail" | "search" | "custom";
+type View = "categories" | "category-detail" | "search" | "custom" | "habit-detail";
 
 export function DiscoverHabitsModal({
   userId,
@@ -36,7 +39,9 @@ export function DiscoverHabitsModal({
 }: DiscoverHabitsModalProps) {
   const [view, setView] = useState<View>("categories");
   const [categories] = useState<CatalogCategory[]>(getCategories());
+  const [popularHabits] = useState<CatalogHabit[]>(getPopularHabits(8));
   const [selectedCategory, setSelectedCategory] = useState<CatalogCategory | null>(null);
+  const [selectedHabit, setSelectedHabit] = useState<CatalogHabit | null>(null);
   const [habits, setHabits] = useState<CatalogHabit[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<CatalogHabit[]>([]);
@@ -74,10 +79,21 @@ export function DiscoverHabitsModal({
   }, []);
 
   const handleBack = useCallback(() => {
-    setView("categories");
-    setSelectedCategory(null);
-    setSearchQuery("");
-    setSearchResults([]);
+    if (view === "habit-detail") {
+      // Go back to previous view (category-detail or search)
+      setView(selectedCategory ? "category-detail" : searchQuery ? "search" : "categories");
+      setSelectedHabit(null);
+    } else {
+      setView("categories");
+      setSelectedCategory(null);
+      setSearchQuery("");
+      setSearchResults([]);
+    }
+  }, [view, selectedCategory, searchQuery]);
+
+  const handleHabitClick = useCallback((habit: CatalogHabit) => {
+    setSelectedHabit(habit);
+    setView("habit-detail");
   }, []);
 
   const handleAddLibraryHabit = useCallback(
@@ -161,6 +177,7 @@ export function DiscoverHabitsModal({
               {view === "category-detail" && selectedCategory?.name}
               {view === "search" && `Search: "${searchQuery}"`}
               {view === "custom" && "Create Custom Habit"}
+              {view === "habit-detail" && selectedHabit?.name}
             </h2>
             <button className="bloom-discover-close" onClick={onClose} type="button" aria-label="Close">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -210,6 +227,74 @@ export function DiscoverHabitsModal({
           {/* Categories Grid */}
           {!loading && view === "categories" && (
             <>
+              {/* Popular Habits Section */}
+              <div className="bloom-discover-popular">
+                <h3 className="bloom-discover-section-title">Popular Habits</h3>
+                <div className="bloom-discover-popular-grid">
+                  {popularHabits.map((habit) => {
+                    const isAdded = addedIds.has(habit.id);
+                    const isAdding = adding === habit.id;
+                    const category = getCategoryById(habit.category_id);
+                    const imageUrl = getHabitPhotoUrl({
+                      image_key: habit.image_key,
+                      name: habit.name,
+                      category: habit.category_id,
+                    });
+                    
+                    return (
+                      <div key={habit.id} className="bloom-discover-popular-card">
+                        <button
+                          className="bloom-discover-popular-content"
+                          onClick={() => handleHabitClick(habit)}
+                          type="button"
+                        >
+                          <div className="bloom-discover-popular-img">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={imageUrl} alt="" loading="lazy" />
+                            <div className="bloom-discover-popular-scrim" />
+                          </div>
+                          <div className="bloom-discover-popular-info">
+                            {category && (
+                              <span className="bloom-discover-popular-category">
+                                {category.icon} {category.name}
+                              </span>
+                            )}
+                            <h4 className="bloom-discover-popular-name">{habit.name}</h4>
+                            {habit.description && (
+                              <p className="bloom-discover-popular-desc">{habit.description}</p>
+                            )}
+                          </div>
+                        </button>
+                        <button
+                          className={`bloom-discover-popular-add${isAdded ? " added" : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddLibraryHabit(habit);
+                          }}
+                          disabled={!enabled || isAdding || isAdded}
+                          type="button"
+                          aria-label={isAdded ? "Added" : `Add ${habit.name}`}
+                        >
+                          {isAdding ? (
+                            <span className="bloom-discover-add-spinner" />
+                          ) : isAdded ? (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M5 12.5l4.5 4.5L19 7.5" />
+                            </svg>
+                          ) : (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M12 5v14M5 12h14" />
+                            </svg>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* All Categories */}
+              <h3 className="bloom-discover-section-title">All Categories</h3>
               <div className="bloom-discover-categories">
                 {categories.map((cat) => (
                   <button
@@ -266,7 +351,11 @@ export function DiscoverHabitsModal({
                     const isAdding = adding === habit.id;
                     return (
                       <div key={habit.id} className="bloom-discover-habit">
-                        <div className="bloom-discover-habit-info">
+                        <button
+                          className="bloom-discover-habit-info"
+                          onClick={() => handleHabitClick(habit)}
+                          type="button"
+                        >
                           <h4 className="bloom-discover-habit-name">{habit.name}</h4>
                           {habit.description && (
                             <p className="bloom-discover-habit-desc">{habit.description}</p>
@@ -275,8 +364,14 @@ export function DiscoverHabitsModal({
                             {habit.supports_timer && (
                               <span className="bloom-discover-tag">⏱ Timer</span>
                             )}
+                            {habit.time_required && (
+                              <span className="bloom-discover-tag">
+                                {habit.time_required === "quick" ? "⚡ Quick" : 
+                                 habit.time_required === "medium" ? "⏰ Medium" : "📅 Long"}
+                              </span>
+                            )}
                           </div>
-                        </div>
+                        </button>
                         <button
                           className={`bloom-discover-add-btn${isAdded ? " added" : ""}`}
                           onClick={() => handleAddLibraryHabit(habit)}
@@ -372,6 +467,119 @@ export function DiscoverHabitsModal({
               </button>
             </form>
           )}
+
+          {/* Habit Detail View */}
+          {!loading && view === "habit-detail" && selectedHabit && (() => {
+            const category = getCategoryById(selectedHabit.category_id);
+            const imageUrl = getHabitPhotoUrl({
+              image_key: selectedHabit.image_key,
+              name: selectedHabit.name,
+              category: selectedHabit.category_id,
+            });
+            const isAdded = addedIds.has(selectedHabit.id);
+            const isAdding = adding === selectedHabit.id;
+
+            return (
+              <div className="bloom-discover-detail">
+                <div className="bloom-discover-detail-image">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageUrl} alt={selectedHabit.name} />
+                  <div className="bloom-discover-detail-scrim" />
+                </div>
+                
+                <div className="bloom-discover-detail-content">
+                  {category && (
+                    <div className="bloom-discover-detail-category">
+                      <span className="bloom-discover-detail-category-icon">{category.icon}</span>
+                      <span>{category.name}</span>
+                    </div>
+                  )}
+                  
+                  <h3 className="bloom-discover-detail-title">{selectedHabit.name}</h3>
+                  
+                  {selectedHabit.description && (
+                    <p className="bloom-discover-detail-description">{selectedHabit.description}</p>
+                  )}
+
+                  <div className="bloom-discover-detail-meta">
+                    {selectedHabit.supports_timer && (
+                      <div className="bloom-discover-detail-meta-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>Timer supported</span>
+                      </div>
+                    )}
+                    
+                    {selectedHabit.time_required && (
+                      <div className="bloom-discover-detail-meta-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                        <span>
+                          {selectedHabit.time_required === "quick" ? "Quick (5-10 min)" :
+                           selectedHabit.time_required === "medium" ? "Medium (15-30 min)" :
+                           "Long (30+ min)"}
+                        </span>
+                      </div>
+                    )}
+
+                    {selectedHabit.difficulty && (
+                      <div className="bloom-discover-detail-meta-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                        <span>
+                          {selectedHabit.difficulty === "easy" ? "Easy" :
+                           selectedHabit.difficulty === "moderate" ? "Moderate" :
+                           "Challenging"}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedHabit.tags && selectedHabit.tags.length > 0 && (
+                    <div className="bloom-discover-detail-tags">
+                      {selectedHabit.tags.map((tag) => (
+                        <span key={tag} className="bloom-discover-detail-tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <button
+                    className={`bloom-discover-detail-add${isAdded ? " added" : ""}`}
+                    onClick={() => handleAddLibraryHabit(selectedHabit)}
+                    disabled={!enabled || isAdding || isAdded}
+                    type="button"
+                  >
+                    {isAdding ? (
+                      <>
+                        <span className="bloom-discover-add-spinner" />
+                        <span>Adding...</span>
+                      </>
+                    ) : isAdded ? (
+                      <>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                        <span>Added to Your Habits</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        <span>Add to My Habits</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

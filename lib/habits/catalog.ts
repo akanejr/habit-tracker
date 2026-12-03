@@ -22,6 +22,9 @@ export type CatalogHabit = {
   image_key: string | null;
   supports_timer: boolean;
   display_order: number;
+  time_required?: "quick" | "medium" | "long";
+  difficulty?: "easy" | "moderate" | "challenging";
+  tags?: string[];
 };
 
 export const CATALOG_CATEGORIES: CatalogCategory[] = [
@@ -149,8 +152,8 @@ export const CATALOG_CATEGORIES: CatalogCategory[] = [
 
 export const CATALOG_HABITS: CatalogHabit[] = [
   // Reading & Intellectual Growth (20 habits)
-  { id: "read-book", category_id: "reading", name: "Read a book", description: "Read for personal enjoyment and knowledge", image_key: "reading", supports_timer: true, display_order: 1 },
-  { id: "read-bible", category_id: "reading", name: "Read the Bible", description: "Daily scripture reading", image_key: "bible-reading", supports_timer: true, display_order: 2 },
+  { id: "read-book", category_id: "reading", name: "Read a book", description: "Read for personal enjoyment and knowledge", image_key: "reading", supports_timer: true, display_order: 1, time_required: "medium", difficulty: "easy", tags: ["learning", "relaxation", "personal-growth"] },
+  { id: "read-bible", category_id: "reading", name: "Read the Bible", description: "Daily scripture reading", image_key: "bible-reading", supports_timer: true, display_order: 2, time_required: "medium", difficulty: "easy", tags: ["spiritual", "reflection", "daily"] },
   { id: "read-personal-dev", category_id: "reading", name: "Read a personal development book", description: "Invest in your growth", image_key: "reading", supports_timer: true, display_order: 3 },
   { id: "read-novel", category_id: "reading", name: "Read a novel", description: "Enjoy fiction and storytelling", image_key: "reading", supports_timer: true, display_order: 4 },
   { id: "read-news", category_id: "reading", name: "Read the news", description: "Stay informed about current events", image_key: "reading", supports_timer: true, display_order: 5 },
@@ -171,7 +174,7 @@ export const CATALOG_HABITS: CatalogHabit[] = [
   { id: "review-lessons", category_id: "reading", name: "Review previous lessons", description: "Reinforce past learning", image_key: "studying", supports_timer: true, display_order: 20 },
 
   // Physical Health & Fitness (20 habits)
-  { id: "exercise", category_id: "fitness", name: "Exercise", description: "General physical activity", image_key: "exercise", supports_timer: true, display_order: 21 },
+  { id: "exercise", category_id: "fitness", name: "Exercise", description: "General physical activity", image_key: "exercise", supports_timer: true, display_order: 21, time_required: "medium", difficulty: "moderate", tags: ["fitness", "health", "energy"] },
   { id: "jogging", category_id: "fitness", name: "Go jogging", description: "Running for fitness", image_key: "running", supports_timer: true, display_order: 22 },
   { id: "walking", category_id: "fitness", name: "Go walking", description: "Daily walks for health", image_key: "walking", supports_timer: true, display_order: 23 },
   { id: "push-ups", category_id: "fitness", name: "Do push-ups", description: "Upper body strength", image_key: "exercise", supports_timer: true, display_order: 24 },
@@ -179,13 +182,13 @@ export const CATALOG_HABITS: CatalogHabit[] = [
   { id: "squats", category_id: "fitness", name: "Practise squats", description: "Lower body strength", image_key: "exercise", supports_timer: true, display_order: 26 },
   { id: "lift-weights", category_id: "fitness", name: "Lift weights", description: "Strength training", image_key: "exercise", supports_timer: true, display_order: 27 },
   { id: "stretch", category_id: "fitness", name: "Stretch", description: "Flexibility and mobility", image_key: "stretching", supports_timer: true, display_order: 28 },
-  { id: "yoga", category_id: "fitness", name: "Practise yoga", description: "Mind-body connection", image_key: "yoga", supports_timer: true, display_order: 29 },
+  { id: "yoga", category_id: "fitness", name: "Practise yoga", description: "Mind-body connection", image_key: "yoga", supports_timer: true, display_order: 29, time_required: "medium", difficulty: "moderate", tags: ["flexibility", "mindfulness", "strength"] },
   { id: "cycle", category_id: "fitness", name: "Cycle", description: "Cycling for fitness", image_key: "cycling", supports_timer: true, display_order: 30 },
   { id: "swim", category_id: "fitness", name: "Swim", description: "Full-body workout", image_key: "swimming", supports_timer: true, display_order: 31 },
   { id: "dance", category_id: "fitness", name: "Dance", description: "Movement and expression", image_key: "dancing", supports_timer: true, display_order: 32 },
   { id: "skip-rope", category_id: "fitness", name: "Skip rope", description: "Cardio and coordination", image_key: "exercise", supports_timer: true, display_order: 33 },
   { id: "breathing-exercises", category_id: "fitness", name: "Do breathing exercises", description: "Respiratory health", image_key: "meditation", supports_timer: true, display_order: 34 },
-  { id: "meditation", category_id: "fitness", name: "Practise meditation", description: "Mental clarity and calm", image_key: "meditation", supports_timer: true, display_order: 35 },
+  { id: "meditation", category_id: "fitness", name: "Practise meditation", description: "Mental clarity and calm", image_key: "meditation", supports_timer: true, display_order: 35, time_required: "medium", difficulty: "easy", tags: ["mindfulness", "stress-relief", "mental-health"] },
   { id: "morning-walk", category_id: "fitness", name: "Take a morning walk", description: "Start the day actively", image_key: "walking", supports_timer: true, display_order: 36 },
   { id: "mobility", category_id: "fitness", name: "Practise mobility exercises", description: "Joint health and movement", image_key: "stretching", supports_timer: true, display_order: 37 },
   { id: "play-sport", category_id: "fitness", name: "Play a sport", description: "Active recreation", image_key: "sports", supports_timer: true, display_order: 38 },
@@ -193,7 +196,7 @@ export const CATALOG_HABITS: CatalogHabit[] = [
   { id: "take-stairs", category_id: "fitness", name: "Take the stairs", description: "Daily movement", image_key: "walking", supports_timer: false, display_order: 40 },
 
   // Nutrition & Hydration (14 habits)
-  { id: "drink-water", category_id: "nutrition", name: "Drink enough water", description: "Stay hydrated throughout the day", image_key: "water", supports_timer: false, display_order: 41 },
+  { id: "drink-water", category_id: "nutrition", name: "Drink enough water", description: "Stay hydrated throughout the day", image_key: "water", supports_timer: false, display_order: 41, time_required: "quick", difficulty: "easy", tags: ["hydration", "health", "energy"] },
   { id: "eat-breakfast", category_id: "nutrition", name: "Eat breakfast", description: "Start the day with nutrition", image_key: "healthy-eating", supports_timer: false, display_order: 42 },
   { id: "eat-fruits", category_id: "nutrition", name: "Eat fruits", description: "Natural vitamins and fiber", image_key: "healthy-eating", supports_timer: false, display_order: 43 },
   { id: "eat-vegetables", category_id: "nutrition", name: "Eat vegetables", description: "Essential nutrients", image_key: "healthy-eating", supports_timer: false, display_order: 44 },
@@ -234,7 +237,7 @@ export const CATALOG_HABITS: CatalogHabit[] = [
   { id: "deep-work", category_id: "productivity", name: "Practise deep work", description: "Focused work sessions", image_key: "studying", supports_timer: true, display_order: 75 },
   { id: "avoid-procrastination", category_id: "productivity", name: "Avoid procrastination", description: "Take action now", image_key: "planning", supports_timer: false, display_order: 76 },
   { id: "organize-workspace", category_id: "productivity", name: "Keep the workspace organized", description: "Clean work environment", image_key: "cleaning", supports_timer: false, display_order: 77 },
-  { id: "journal", category_id: "productivity", name: "Journal daily", description: "Reflect and process", image_key: "journaling", supports_timer: true, display_order: 78 },
+  { id: "journal", category_id: "productivity", name: "Journal daily", description: "Reflect and process", image_key: "journaling", supports_timer: true, display_order: 78, time_required: "medium", difficulty: "easy", tags: ["reflection", "mental-health", "writing"] },
   { id: "review-weekly", category_id: "productivity", name: "Review weekly progress", description: "Weekly reflection", image_key: "planning", supports_timer: true, display_order: 79 },
   { id: "time-blocking", category_id: "productivity", name: "Practise time blocking", description: "Structured schedule", image_key: "planning", supports_timer: true, display_order: 80 },
   { id: "limit-distractions", category_id: "productivity", name: "Limit distractions", description: "Stay focused", image_key: "meditation", supports_timer: false, display_order: 81 },
@@ -243,7 +246,7 @@ export const CATALOG_HABITS: CatalogHabit[] = [
   { id: "prepare-tomorrow", category_id: "productivity", name: "Prepare for tomorrow", description: "Evening preparation", image_key: "planning", supports_timer: true, display_order: 84 },
 
   // Mental Health & Emotional Wellbeing (14 habits)
-  { id: "gratitude", category_id: "mental-health", name: "Practise gratitude", description: "Appreciate the good", image_key: "gratitude", supports_timer: true, display_order: 85 },
+  { id: "gratitude", category_id: "mental-health", name: "Practise gratitude", description: "Appreciate the good", image_key: "gratitude", supports_timer: true, display_order: 85, time_required: "quick", difficulty: "easy", tags: ["mindfulness", "positivity", "mental-health"] },
   { id: "write-thoughts", category_id: "mental-health", name: "Write down your thoughts", description: "Process emotions", image_key: "journaling", supports_timer: true, display_order: 86 },
   { id: "mindfulness", category_id: "mental-health", name: "Practise mindfulness", description: "Present moment awareness", image_key: "meditation", supports_timer: true, display_order: 87 },
   { id: "time-silence", category_id: "mental-health", name: "Spend time in silence", description: "Quiet reflection", image_key: "meditation", supports_timer: true, display_order: 88 },
@@ -259,7 +262,7 @@ export const CATALOG_HABITS: CatalogHabit[] = [
   { id: "stress-management", category_id: "mental-health", name: "Practise stress management", description: "Cope with stress", image_key: "meditation", supports_timer: true, display_order: 98 },
 
   // Sleep & Recovery (9 habits)
-  { id: "sleep-early", category_id: "sleep", name: "Sleep early", description: "Get adequate rest", image_key: "sleeping", supports_timer: false, display_order: 99 },
+  { id: "sleep-early", category_id: "sleep", name: "Sleep early", description: "Get adequate rest", image_key: "sleeping", supports_timer: false, display_order: 99, time_required: "quick", difficulty: "easy", tags: ["rest", "health", "recovery"] },
   { id: "wake-consistent", category_id: "sleep", name: "Wake up at a consistent time", description: "Regular sleep schedule", image_key: "sleeping", supports_timer: false, display_order: 100 },
   { id: "bedtime-routine", category_id: "sleep", name: "Maintain a bedtime routine", description: "Wind down ritual", image_key: "sleeping", supports_timer: true, display_order: 101 },
   { id: "no-screens-bed", category_id: "sleep", name: "Avoid screens before bed", description: "Better sleep quality", image_key: "sleeping", supports_timer: false, display_order: 102 },
@@ -380,4 +383,61 @@ export function getHabitById(id: string): CatalogHabit | undefined {
 /** Get category by ID */
 export function getCategoryById(id: string): CatalogCategory | undefined {
   return CATALOG_CATEGORIES.find(c => c.id === id);
+}
+
+/** Get popular/featured habits (diverse selection across categories) */
+export function getPopularHabits(count: number = 8): CatalogHabit[] {
+  // Curated list of popular habit IDs from different categories
+  const popularIds = [
+    "read-book",      // Reading
+    "exercise",       // Fitness
+    "meditation",     // Mental Health
+    "drink-water",    // Nutrition
+    "journal",        // Productivity
+    "sleep-early",    // Sleep
+    "yoga",           // Fitness
+    "gratitude",      // Mental Health
+    "walking",        // Fitness
+    "plan-day",       // Productivity
+  ];
+  
+  return popularIds
+    .slice(0, count)
+    .map(id => CATALOG_HABITS.find(h => h.id === id))
+    .filter((h): h is CatalogHabit => h !== undefined);
+}
+
+/** Filter habits by criteria */
+export function filterHabits(filters: {
+  category?: string;
+  timerSupport?: boolean;
+  timeRequired?: "quick" | "medium" | "long";
+  difficulty?: "easy" | "moderate" | "challenging";
+  tags?: string[];
+}): CatalogHabit[] {
+  let results = [...CATALOG_HABITS];
+  
+  if (filters.category) {
+    results = results.filter(h => h.category_id === filters.category);
+  }
+  
+  if (filters.timerSupport !== undefined) {
+    results = results.filter(h => h.supports_timer === filters.timerSupport);
+  }
+  
+  if (filters.timeRequired) {
+    results = results.filter(h => h.time_required === filters.timeRequired);
+  }
+  
+  if (filters.difficulty) {
+    results = results.filter(h => h.difficulty === filters.difficulty);
+  }
+  
+  if (filters.tags && filters.tags.length > 0) {
+    results = results.filter(h => 
+      h.tags && filters.tags!.some(tag => h.tags!.includes(tag))
+    );
+  }
+  
+  return results.sort((a, b) => a.display_order - b.display_order);
 }
