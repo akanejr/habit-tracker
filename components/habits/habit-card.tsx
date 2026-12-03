@@ -16,7 +16,10 @@ type HabitCardProps = {
   onOpenDetails: () => void;
   enabled: boolean;
   hasActiveTimer: boolean;
-  timerElement: ReactNode;
+  timerElapsedMs: number;
+  timerRunning: boolean;
+  onTimerToggle: () => void;
+  onTimerComplete: () => void;
 };
 
 /** Format ms as H:MM or M:SS for compact display. */
@@ -25,6 +28,12 @@ function shortMs(ms: number): string {
   if (totalMin < 60) return `0:${String(totalMin).padStart(2, "0")}`;
   const h = Math.floor(totalMin / 60), m = totalMin % 60;
   return `${h}:${String(m).padStart(2, "0")}`;
+}
+
+/** Format ms as H:MM:SS for timer display. */
+function timerFmt(ms: number): string {
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 export function HabitCard({
@@ -38,7 +47,10 @@ export function HabitCard({
   onOpenDetails,
   enabled,
   hasActiveTimer,
-  timerElement,
+  timerElapsedMs,
+  timerRunning,
+  onTimerToggle,
+  onTimerComplete,
 }: HabitCardProps) {
   const photoUrl = getHabitPhotoUrl(habit);
   const habitColor = getHabitColor(habit);
@@ -77,7 +89,7 @@ export function HabitCard({
       {/* Scrim gradient — always present */}
       <div className="bloom-v2-card-scrim" />
 
-      {/* Start timer pill — top left */}
+      {/* Start timer pill — top left (when no active timer) */}
       {!hasActiveTimer && (
         <button
           className="bloom-v2-card-pill"
@@ -93,11 +105,42 @@ export function HabitCard({
         </button>
       )}
 
-      {/* Active timer indicator — top left (when timer running for this habit) */}
+      {/* Live inline timer — top left, replaces Start pill when active */}
       {hasActiveTimer && (
-        <div className="bloom-v2-card-pill bloom-v2-card-pill-active" onClick={(e) => e.stopPropagation()}>
-          <span className="bloom-v2-card-pill-dot" />
-          Timer running
+        <div className="bloom-v2-card-timer" onClick={(e) => e.stopPropagation()}>
+          <span className="bloom-v2-card-timer-dot" aria-hidden="true" />
+          <span className="bloom-v2-card-timer-clock" role="timer" aria-label={`Elapsed ${timerFmt(timerElapsedMs)}`}>
+            {timerFmt(timerElapsedMs)}
+          </span>
+          <button
+            className="bloom-v2-card-timer-btn"
+            onClick={onTimerToggle}
+            disabled={!enabled}
+            type="button"
+            aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+          >
+            {timerRunning ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+            )}
+          </button>
+          <button
+            className="bloom-v2-card-timer-btn bloom-v2-card-timer-complete"
+            onClick={onTimerComplete}
+            disabled={!enabled}
+            type="button"
+            aria-label="Complete session"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </button>
         </div>
       )}
 
@@ -120,12 +163,6 @@ export function HabitCard({
         </svg>
       </button>
 
-      {/* Timer element (rendered off-screen or in takeover when active) */}
-      {hasActiveTimer && timerElement && (
-        <div className="bloom-v2-card-timer-slot" onClick={(e) => e.stopPropagation()}>
-          {timerElement}
-        </div>
-      )}
     </div>
   );
 }

@@ -1333,6 +1333,84 @@
   cursor: not-allowed;
 }
 
+/* Live inline timer bar — replaces Start pill when timer active */
+.bloom-v2-card-timer {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px 0 12px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bloom-v2-card-timer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: bloom-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes bloom-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.bloom-v2-card-timer-clock {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+}
+
+.bloom-v2-card-timer-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.bloom-v2-card-timer-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.bloom-v2-card-timer-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bloom-v2-card-timer-complete {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.bloom-v2-card-timer-complete:hover:not(:disabled) {
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+/* Legacy pill styles kept for any other usage */
 .bloom-v2-card-pill-active {
   cursor: default;
 }
@@ -1343,11 +1421,6 @@
   border-radius: 50%;
   background: var(--accent);
   animation: bloom-pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes bloom-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
 }
 
 /* Title + meta — bottom left */
