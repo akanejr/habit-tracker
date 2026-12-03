@@ -5317,3 +5317,559 @@
   color: #c00;
   font-size: 14px;
 }
+
+/* === GAMIFICATION SYSTEM === */
+
+/* XP Card */
+.bloom-xp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.bloom-xp-loading,
+.bloom-xp-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+}
+
+.bloom-xp-empty .bloom-xp-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.bloom-xp-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.bloom-xp-level-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.bloom-xp-level-text {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.5px;
+}
+
+.bloom-xp-level-number {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  line-height: 1;
+}
+
+.bloom-xp-info {
+  flex: 1;
+}
+
+.bloom-xp-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.bloom-xp-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.bloom-xp-progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bloom-xp-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.bloom-xp-progress-label {
+  color: var(--muted);
+}
+
+.bloom-xp-progress-value {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bloom-xp-progress-bar {
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bloom-xp-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* Toast Notifications */
+.bloom-toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.bloom-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  transform: translateX(400px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.bloom-toast-visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.bloom-toast-exiting {
+  transform: translateX(400px);
+  opacity: 0;
+}
+
+.bloom-toast-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.bloom-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.bloom-toast-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.bloom-toast-message {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bloom-toast-xp {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Celebration Modal */
+.bloom-celebration-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  transition: background 0.3s ease;
+  pointer-events: none;
+}
+
+.bloom-celebration-visible {
+  background: rgba(0, 0, 0, 0.7);
+  pointer-events: all;
+}
+
+.bloom-celebration-modal {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 40px;
+  max-width: 480px;
+  width: 90%;
+  position: relative;
+  transform: scale(0.8);
+  opacity: 0;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.bloom-celebration-modal-visible {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.bloom-celebration-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.bloom-celebration-icon {
+  font-size: 80px;
+  margin-bottom: 24px;
+  animation: celebrate-bounce 0.6s ease;
+}
+
+@keyframes celebrate-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.bloom-celebration-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 8px 0;
+}
+
+.bloom-celebration-subtitle {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0 0 24px 0;
+}
+
+.bloom-celebration-level {
+  margin: 24px 0;
+}
+
+.bloom-celebration-level-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  animation: celebrate-glow 1.5s ease infinite;
+}
+
+@keyframes celebrate-glow {
+  0%, 100% { box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); }
+  50% { box-shadow: 0 8px 32px rgba(16, 185, 129, 0.6); }
+}
+
+.bloom-celebration-level-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 1px;
+}
+
+.bloom-celebration-level-number {
+  font-size: 48px;
+  font-weight: 700;
+  color: white;
+  line-height: 1;
+}
+
+.bloom-celebration-xp {
+  margin: 24px 0;
+}
+
+.bloom-celebration-xp-amount {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bloom-celebration-button {
+  margin-top: 24px;
+  padding: 14px 32px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.bloom-celebration-button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Confetti */
+.bloom-confetti-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bloom-confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  top: -10px;
+  animation: confetti-fall linear;
+}
+
+.bloom-confetti-piece:nth-child(2n) {
+  background: #f59e0b;
+  border-radius: 50%;
+}
+
+.bloom-confetti-piece:nth-child(3n) {
+  background: #ec4899;
+  width: 8px;
+  height: 8px;
+}
+
+.bloom-confetti-piece:nth-child(4n) {
+  background: #3b82f6;
+  border-radius: 2px;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(600px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Achievements Gallery */
+.bloom-achievements-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bloom-achievements-loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+}
+
+.bloom-achievements-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bloom-achievements-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.bloom-achievements-stats {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.bloom-achievements-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bloom-achievements-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.bloom-achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.bloom-achievement-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bloom-achievement-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.bloom-achievement-earned {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.02) 100%);
+}
+
+.bloom-achievement-locked {
+  opacity: 0.6;
+}
+
+.bloom-achievement-icon {
+  font-size: 40px;
+  margin-bottom: 4px;
+}
+
+.bloom-achievement-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bloom-achievement-description {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.bloom-achievement-xp {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Achievement Detail Modal */
+.bloom-achievement-detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fade-in 0.2s ease;
+}
+
+.bloom-achievement-detail-modal {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 400px;
+  width: 90%;
+  position: relative;
+  text-align: center;
+  animation: scale-in 0.3s ease;
+}
+
+.bloom-achievement-detail-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bloom-achievement-detail-close:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.bloom-achievement-detail-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.bloom-achievement-detail-name {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 8px 0;
+}
+
+.bloom-achievement-detail-description {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 24px 0;
+}
+
+.bloom-achievement-detail-earned,
+.bloom-achievement-detail-locked {
+  padding: 16px;
+  background: var(--bg-soft);
+  border-radius: 12px;
+}
+
+.bloom-achievement-detail-xp {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.bloom-achievement-detail-date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bloom-achievement-detail-reward {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* XPCard positioning in today view */
+.bloom-xp-card-today {
+  margin: 20px 0;
+}

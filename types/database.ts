@@ -537,6 +537,107 @@ export interface Database {
           }
         ];
       };
+      user_xp: {
+        Row: {
+          user_id: string;
+          total_xp: number;
+          current_level: number;
+          last_updated: string;
+        };
+        Insert: {
+          user_id: string;
+          total_xp?: number;
+          current_level?: number;
+          last_updated?: string;
+        };
+        Update: {
+          user_id?: string;
+          total_xp?: number;
+          current_level?: number;
+          last_updated?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_xp_user_id_fkey";
+            columns: ["user_id"];
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      achievements: {
+        Row: {
+          id: string;
+          name: string;
+          description: string;
+          icon: string;
+          category: string;
+          condition_type: string;
+          condition_value: number;
+          xp_reward: number;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          name: string;
+          description: string;
+          icon: string;
+          category: string;
+          condition_type: string;
+          condition_value: number;
+          xp_reward?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          description?: string;
+          icon?: string;
+          category?: string;
+          condition_type?: string;
+          condition_value?: number;
+          xp_reward?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      user_achievements: {
+        Row: {
+          id: string;
+          user_id: string;
+          achievement_id: string;
+          earned_at: string;
+          xp_awarded: number;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          achievement_id: string;
+          earned_at?: string;
+          xp_awarded: number;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          achievement_id?: string;
+          earned_at?: string;
+          xp_awarded?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_user_id_fkey";
+            columns: ["user_id"];
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey";
+            columns: ["achievement_id"];
+            referencedRelation: "achievements";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -667,6 +768,18 @@ export interface Database {
       accept_partner_invitation: {
         Args: { invitation_token: string };
         Returns: string;
+      };
+      calculate_level: {
+        Args: { xp: number };
+        Returns: number;
+      };
+      add_xp: {
+        Args: { p_user_id: string; p_xp: number };
+        Returns: number;
+      };
+      award_achievement: {
+        Args: { p_user_id: string; p_achievement_id: string };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;
