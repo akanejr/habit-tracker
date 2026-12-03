@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { getCategoryImageUrl } from "@/lib/habits/category-images";
 import {
-  fetchCategories,
-  fetchLibraryHabits,
-  searchLibraryHabits,
-  type HabitCategory,
-  type LibraryHabit,
-} from "@/lib/habits/library";
+  getCategories,
+  getHabitsByCategory,
+  searchHabits,
+  type CatalogCategory,
+  type CatalogHabit,
+} from "@/lib/habits/catalog";
 
 type DiscoverHabitsModalProps = {
   userId: string;
@@ -36,13 +35,13 @@ export function DiscoverHabitsModal({
   onAddHabit,
 }: DiscoverHabitsModalProps) {
   const [view, setView] = useState<View>("categories");
-  const [categories, setCategories] = useState<HabitCategory[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<HabitCategory | null>(null);
-  const [habits, setHabits] = useState<LibraryHabit[]>([]);
+  const [categories] = useState<CatalogCategory[]>(getCategories());
+  const [selectedCategory, setSelectedCategory] = useState<CatalogCategory | null>(null);
+  const [habits, setHabits] = useState<CatalogHabit[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<LibraryHabit[]>([]);
+  const [searchResults, setSearchResults] = useState<CatalogHabit[]>([]);
   const [adding, setAdding] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
 
@@ -55,27 +54,18 @@ export function DiscoverHabitsModal({
 
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchCategories().then((cats) => {
-      setCategories(cats);
-      setLoading(false);
-    });
-  }, []);
-
-  const handleCategoryClick = useCallback(async (cat: HabitCategory) => {
+  const handleCategoryClick = useCallback((cat: CatalogCategory) => {
     setSelectedCategory(cat);
     setView("category-detail");
-    setLoading(true);
-    const catHabits = await fetchLibraryHabits(cat.id);
+    const catHabits = getHabitsByCategory(cat.id);
     setHabits(catHabits);
-    setLoading(false);
   }, []);
 
-  const handleSearch = useCallback(async (query: string) => {
+  const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
     if (query.trim().length > 0) {
       setView("search");
-      const results = await searchLibraryHabits(query);
+      const results = searchHabits(query);
       setSearchResults(results);
     } else {
       setView("categories");
@@ -91,7 +81,7 @@ export function DiscoverHabitsModal({
   }, []);
 
   const handleAddLibraryHabit = useCallback(
-    async (habit: LibraryHabit) => {
+    async (habit: CatalogHabit) => {
       if (!enabled || adding) return;
       setAdding(habit.id);
       setError("");
