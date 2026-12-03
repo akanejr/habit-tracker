@@ -411,6 +411,132 @@ export interface Database {
           }
         ];
       };
+      accountability_partners: {
+        Row: {
+          id: string;
+          user_id: string;
+          partner_user_id: string;
+          status: "pending" | "accepted" | "declined";
+          invitation_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          partner_user_id: string;
+          status?: "pending" | "accepted" | "declined";
+          invitation_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          partner_user_id?: string;
+          status?: "pending" | "accepted" | "declined";
+          invitation_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "accountability_partners_user_id_fkey";
+            columns: ["user_id"];
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "accountability_partners_partner_user_id_fkey";
+            columns: ["partner_user_id"];
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "accountability_partners_invitation_id_fkey";
+            columns: ["invitation_id"];
+            referencedRelation: "partner_invitations";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      partner_invitations: {
+        Row: {
+          id: string;
+          inviter_user_id: string;
+          token: string;
+          expires_at: string;
+          used_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          inviter_user_id: string;
+          token: string;
+          expires_at?: string;
+          used_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          inviter_user_id?: string;
+          token?: string;
+          expires_at?: string;
+          used_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "partner_invitations_inviter_user_id_fkey";
+            columns: ["inviter_user_id"];
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      shared_habits: {
+        Row: {
+          id: string;
+          partnership_id: string;
+          user_id: string;
+          habit_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          partnership_id: string;
+          user_id: string;
+          habit_id: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          partnership_id?: string;
+          user_id?: string;
+          habit_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shared_habits_partnership_id_fkey";
+            columns: ["partnership_id"];
+            referencedRelation: "accountability_partners";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shared_habits_user_id_fkey";
+            columns: ["user_id"];
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shared_habits_habit_id_fkey";
+            columns: ["habit_id"];
+            referencedRelation: "habits";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -533,6 +659,14 @@ export interface Database {
       increment_deletion_attempt: {
         Args: { p_deletion_id: number };
         Returns: void;
+      };
+      create_partner_invitation: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      accept_partner_invitation: {
+        Args: { invitation_token: string };
+        Returns: string;
       };
     };
     Enums: Record<string, never>;

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
-import { CalendarIcon, ChartIcon, SettingsIcon, SproutIcon } from "@/components/habits/icons";
+import { CalendarIcon, ChartIcon, SettingsIcon, SproutIcon, PartnersIcon } from "@/components/habits/icons";
+import { PartnersPanel } from "@/components/partners/partners-panel";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { HabitCard } from "@/components/habits/habit-card";
 import { DiscoverHabitsModal } from "@/components/habits/discover-habits-modal";
@@ -19,7 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import { executeDemo, loadDemo, resetDemo, type DemoGoal } from "@/lib/sessions/phase1-mock";
 
 type Workspace = { habits: Habit[]; sessions: SessionRow[]; segments: SegmentRow[]; versions: VersionRow[]; goals: DemoGoal[] };
-type Tab = "today" | "progress" | "settings";
+type Tab = "today" | "progress" | "partners" | "settings";
 const empty: Workspace = { habits: [], sessions: [], segments: [], versions: [], goals: [] };
 const pendingKey = (userId: string) => `bloom.local.pending.${userId}`;
 const detailsHref = (view: Tab, habit: string) => {
@@ -137,7 +138,7 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
     const readLocation = () => {
       const params = new URLSearchParams(window.location.search);
       const view = params.get("view");
-      setTab(view === "progress" || view === "settings" ? view : "today");
+      setTab(view === "progress" || view === "partners" || view === "settings" ? view : "today");
       setDetail(params.get("habit"));
       setEdit(null); setQuick(null); setGoalEdit(null); setArchiveConfirm(null); setDraftDirty(false);
       setProfileDraft(demoName);
@@ -164,7 +165,7 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
     const params = new URLSearchParams(window.location.search);
     const view = params.get("view");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize a browser URL after hydration
-    setTab(view === "progress" || view === "settings" ? view : "today");
+    setTab(view === "progress" || view === "partners" || view === "settings" ? view : "today");
     setDetail(params.get("habit"));
   }, []);
   useEffect(() => {
@@ -317,6 +318,7 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
       {active && showGlobalTimer && <ActiveSessionTimer session={active} habit={activeHabit} elapsed={elapsed} timerError={timerError} enabled={enabled} demo={demo} variant="panel" cancelConfirm={cancelConfirm} warningDismissed={warningDismissedFor === active.id} onToggle={() => void command({kind:active.status === "running" ? "pause" : "resume",session:active.id,request:crypto.randomUUID()})} onComplete={() => void command({kind:"complete",session:active.id,request:crypto.randomUUID()})} onRequestCancel={() => setCancelConfirm(active.id)} onCancel={() => void command({kind:"cancel",session:active.id,request:crypto.randomUUID()})} onKeepTimer={() => setCancelConfirm(null)} onContinue={() => setWarningDismissedFor(active.id)} />}
       {!detail && tab === "today" && <><div><p className="bl-sm bl-muted">{friendlyDate(today)} · Lagos</p><h1 style={{marginTop:"4px"}}>{greeting(new Date(now))}.</h1></div>{activeHabits.length === 0 ? <div className="bloom-v2-empty"><p>Your space is ready. Add your first habit to begin growing.</p></div> : <div className="bloom-v2-today-list">{activeHabits.map(habit => { const hDone = data.sessions.some(s => s.habit_id === habit.id && s.status === "completed" && s.completed_on === today); const hSessions = data.sessions.filter(s => s.habit_id === habit.id && s.status === "completed" && s.completed_on === today); const hStreak = habit.frequency === "daily" ? computeStreak(data.sessions, habit.id, today) : null; const hActive = Boolean(active && active.habit_id === habit.id); const hTimeMs = hSessions.reduce((sum, s) => sum + (s.duration_ms ?? s.estimated_ms ?? 0), 0); return <HabitCard key={habit.id} habit={habit} doneToday={hDone} sessionsToday={hSessions.length} streakDays={hStreak} focusTimeTodayMs={hTimeMs} onToggleDone={() => void command({kind:"quick",request:crypto.randomUUID(),habit:habit.id,date:today,estimatedMs:null,note:null})} onStartTimer={() => void command({kind:"start",habit:habit.id,request:crypto.randomUUID()})} onOpenDetails={() => navigate(tab, habit.id)} enabled={enabled} hasActiveTimer={hActive} timerElapsedMs={hActive ? elapsed : 0} timerRunning={hActive ? active!.status === "running" : false} onTimerToggle={() => void command({kind:active!.status === "running" ? "pause" : "resume",session:active!.id,request:crypto.randomUUID()})} onTimerComplete={() => void command({kind:"complete",session:active!.id,request:crypto.randomUUID()})} />; })}{incompleteCount === 0 && activeHabits.length > 0 && <div className="bloom-v2-all-done"><p>All done for today.</p></div>}</div>}<button className="bloom-v2-add-link" disabled={!enabled} onClick={() => setShowAddModal(true)} type="button">+ Add a habit</button>{showAddModal && <DiscoverHabitsModal userId={userId} demo={demo} enabled={enabled} onClose={() => setShowAddModal(false)} onAddHabit={async (data) => { await command({kind:"habit_create",request:crypto.randomUUID(),name:data.name,description:data.description,time:data.preferred_time,image_url:data.image_url,image_key:data.image_key,category:data.category}); }} />}</>}
       {!detail && tab === "progress" && <><h1>Progress</h1>{activeHabits.length === 0 ? <div className="bl-card bl-card-center bloom-today-empty"><p className="bl-hl">No data yet.</p><p className="bl-sm bl-muted">Add habits and complete sessions to see your progress.</p></div> : <ProgressDashboard habits={activeHabits} week={week} today={today} sessions={data.sessions} onPrevWeek={() => setWeek(addDays(week,-7))} onNextWeek={() => setWeek(addDays(week,7))} canGoNext={week < weekStart(today)} />}</>}
+      {!detail && tab === "partners" && <><h1>Partners</h1><PartnersPanel userId={userId} habits={activeHabits} sessions={data.sessions} /></>}
       {!detail && tab === "settings" && <><h1>Settings</h1>
         {/* Profile */}
         <div className="bloom-settings-group">
@@ -432,7 +434,7 @@ export function SessionsWorkspace({ userId, demo = false }: { userId: string; de
       {quick && <QuickForm key={quick} habit={data.habits.find(h => h.id === quick)} today={today} disabled={!enabled} onClose={() => closeDraft(() => setQuick(null))} onDirty={() => setDraftDirty(true)} onSubmit={(date, estimatedMs, note) => void command({kind:"quick",request:crypto.randomUUID(),habit:quick,date,estimatedMs,note})} />}
       {edit && <section key={edit} className="bloom-panel bloom-form" aria-labelledby="edit-title"><h2 id="edit-title" tabIndex={-1}>{edit === "new" ? "Create a habit" : "Edit habit"}</h2><form onChange={() => setDraftDirty(true)} onSubmit={event => void saveHabit(event)}><label>Name <input name="name" disabled={!enabled} required maxLength={120} defaultValue={editHabit?.name ?? ""} /></label><label>Description <textarea name="description" disabled={!enabled} maxLength={500} defaultValue={editHabit?.description ?? ""} /></label><label>Preferred time in Lagos <input name="preferred_time" disabled={!enabled} type="time" defaultValue={editHabit?.preferred_time?.slice(0,5) ?? ""} /></label><p>{demo ? "After creating a habit, open its details to confirm a weekly session goal." : "Weekly session goal selection is not available in this local build."}</p><div className="bloom-actions"><button className="bloom-primary" disabled={!enabled} type="submit">Save habit</button><button type="button" onClick={() => closeDraft(() => setEdit(null))}>Cancel</button></div></form></section>}
     </main>
-    <nav className="bloom-nav" aria-label="Main navigation">{(["today","progress","settings"] as const).map(t => { const Icon = t === "today" ? CalendarIcon : t === "progress" ? ChartIcon : SettingsIcon; return <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => navigate(t)}><Icon aria-hidden="true" /><span>{t[0].toUpperCase()+t.slice(1)}</span></button>; })}</nav>
+    <nav className="bloom-nav" aria-label="Main navigation">{(["today","progress","partners","settings"] as const).map(t => { const Icon = t === "today" ? CalendarIcon : t === "progress" ? ChartIcon : t === "partners" ? PartnersIcon : SettingsIcon; return <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => navigate(t)}><Icon aria-hidden="true" /><span>{t[0].toUpperCase()+t.slice(1)}</span></button>; })}</nav>
   </div>;
 }
 
