@@ -159,3 +159,7 @@ BEGIN
   RETURN v_token;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Grant execute permissions on RPC functions to authenticated users
+GRANT EXECUTE ON FUNCTION public.create_partner_invitation() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.accept_partner_invitation(TEXT) TO authenticated;

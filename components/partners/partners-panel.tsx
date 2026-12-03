@@ -28,6 +28,8 @@ export function PartnersPanel({ userId, habits, sessions }: PartnersPanelProps) 
   const [selectedPartner, setSelectedPartner] = useState<PartnerInfo | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string>("");
 
   const loadPartners = useCallback(async () => {
     try {
@@ -48,14 +50,19 @@ export function PartnersPanel({ userId, habits, sessions }: PartnersPanelProps) 
 
   const handleGenerateInvite = async () => {
     try {
+      setGenerating(true);
+      setError("");
       const client = createClient();
       const token = await createInvitation(client);
       const baseUrl = window.location.origin;
       const link = `${baseUrl}/invite/${token}`;
       setInviteLink(link);
       setCopied(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to generate invite:", error);
+      setError(error.message || "Failed to generate invite link. Please try again.");
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -154,12 +161,18 @@ export function PartnersPanel({ userId, habits, sessions }: PartnersPanelProps) 
         <p className="bloom-partners-subtitle">
           Share your progress with a friend for mutual accountability
         </p>
+        {error && (
+          <div className="bloom-partners-error">
+            {error}
+          </div>
+        )}
         <button
           className="bloom-partners-invite-btn"
           onClick={handleGenerateInvite}
+          disabled={generating}
           type="button"
         >
-          Generate Invite Link
+          {generating ? "Generating..." : "Generate Invite Link"}
         </button>
         {inviteLink && (
           <div className="bloom-partners-link-box">
