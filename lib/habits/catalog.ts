@@ -365,14 +365,116 @@ export function getHabitsByCategory(categoryId: string): CatalogHabit[] {
 }
 
 /** Search habits by name or description */
+/** Common synonyms for better search matching */
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  "workout": ["exercise", "gym", "fitness", "training"],
+  "exercise": ["workout", "gym", "fitness", "training"],
+  "gym": ["workout", "exercise", "fitness", "training"],
+  "fitness": ["workout", "exercise", "gym", "training"],
+  "mindful": ["meditation", "mindfulness", "awareness"],
+  "meditation": ["mindful", "mindfulness", "awareness"],
+  "read": ["reading", "book", "study"],
+  "reading": ["read", "book", "study"],
+  "book": ["read", "reading", "study"],
+  "write": ["writing", "journal", "diary"],
+  "writing": ["write", "journal", "diary"],
+  "journal": ["write", "writing", "diary"],
+  "water": ["hydration", "drink", "fluid"],
+  "hydration": ["water", "drink", "fluid"],
+  "drink": ["water", "hydration", "fluid"],
+  "sleep": ["rest", "bed", "night"],
+  "rest": ["sleep", "relax", "recovery"],
+  "healthy": ["nutrition", "diet", "wellness"],
+  "nutrition": ["healthy", "diet", "food"],
+  "food": ["nutrition", "eat", "meal", "diet"],
+  "eat": ["food", "nutrition", "meal"],
+  "meal": ["food", "nutrition", "eat"],
+  "clean": ["cleaning", "tidy", "organize"],
+  "cleaning": ["clean", "tidy", "organize"],
+  "organize": ["clean", "cleaning", "tidy", "plan"],
+  "plan": ["planning", "organize", "schedule"],
+  "planning": ["plan", "organize", "schedule"],
+  "schedule": ["plan", "planning", "organize"],
+  "study": ["learn", "education", "read"],
+  "learn": ["study", "education", "knowledge"],
+  "education": ["learn", "study", "knowledge"],
+  "walk": ["walking", "stroll", "hike"],
+  "walking": ["walk", "stroll", "hike"],
+  "run": ["running", "jog", "cardio"],
+  "running": ["run", "jog", "cardio"],
+  "jog": ["run", "running", "cardio"],
+  "cardio": ["run", "running", "jog", "exercise"],
+};
+
 export function searchHabits(query: string): CatalogHabit[] {
   const q = query.toLowerCase().trim();
   if (!q) return CATALOG_HABITS;
   
-  return CATALOG_HABITS.filter(h => 
-    h.name.toLowerCase().includes(q) ||
-    h.description.toLowerCase().includes(q)
-  );
+  // Get synonyms for the query
+  const searchTerms = new Set<string>([q]);
+  
+  // Add direct synonyms
+  if (SEARCH_SYNONYMS[q]) {
+    SEARCH_SYNONYMS[q].forEach(term => searchTerms.add(term.toLowerCase()));
+  }
+  
+  // Check if query matches any synonym key partially
+  Object.entries(SEARCH_SYNONYMS).forEach(([key, synonyms]) => {
+    if (q.includes(key) || key.includes(q)) {
+      searchTerms.add(key.toLowerCase());
+      synonyms.forEach(term => searchTerms.add(term.toLowerCase()));
+    }
+  });
+  
+  return CATALOG_HABITS.filter(h => {
+    const nameLower = h.name.toLowerCase();
+    const descLower = h.description.toLowerCase();
+    const tagsLower = h.tags?.map(t => t.toLowerCase()) || [];
+    
+    // Check if any search term matches
+    return Array.from(searchTerms).some(term => 
+      nameLower.includes(term) ||
+      descLower.includes(term) ||
+      tagsLower.some(tag => tag.includes(term) || term.includes(tag))
+    );
+  });
+}
+
+/** Get search suggestions based on partial query */
+export function getSearchSuggestions(query: string, limit: number = 5): string[] {
+  const q = query.toLowerCase().trim();
+  if (!q || q.length < 2) return [];
+  
+  const suggestions = new Set<string>();
+  
+  // Collect matching habit names
+  CATALOG_HABITS.forEach(h => {
+    const nameLower = h.name.toLowerCase();
+    if (nameLower.includes(q)) {
+      suggestions.add(h.name);
+    }
+    
+    // Add matching tags
+    h.tags?.forEach(tag => {
+      if (tag.toLowerCase().includes(q)) {
+        suggestions.add(tag);
+      }
+    });
+  });
+  
+  // Add matching synonyms
+  Object.entries(SEARCH_SYNONYMS).forEach(([key, synonyms]) => {
+    if (key.includes(q)) {
+      suggestions.add(key);
+    }
+    synonyms.forEach(syn => {
+      if (syn.toLowerCase().includes(q)) {
+        suggestions.add(syn);
+      }
+    });
+  });
+  
+  return Array.from(suggestions).slice(0, limit);
 }
 
 /** Get habit by ID */

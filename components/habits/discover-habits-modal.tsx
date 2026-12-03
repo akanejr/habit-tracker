@@ -9,6 +9,7 @@ import {
   getPopularHabits,
   getCategoryById,
   filterHabits,
+  getSearchSuggestions,
   type CatalogCategory,
   type CatalogHabit,
 } from "@/lib/habits/catalog";
@@ -61,6 +62,8 @@ export function DiscoverHabitsModal({
   const [habits, setHabits] = useState<CatalogHabit[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<CatalogHabit[]>([]);
+  const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [adding, setAdding] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -98,6 +101,15 @@ export function DiscoverHabitsModal({
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
+    
+    // Update suggestions
+    if (query.trim().length >= 2) {
+      const suggestions = getSearchSuggestions(query, 5);
+      setSearchSuggestions(suggestions);
+    } else {
+      setSearchSuggestions([]);
+    }
+    
     if (query.trim().length > 0) {
       setView("search");
       const results = searchHabits(query);
@@ -106,6 +118,31 @@ export function DiscoverHabitsModal({
       setView("categories");
       setSearchResults([]);
     }
+  }, []);
+
+  const handleSuggestionClick = useCallback((suggestion: string) => {
+    handleSearch(suggestion);
+    
+    // Add to search history
+    setSearchHistory(prev => {
+      const filtered = prev.filter(s => s.toLowerCase() !== suggestion.toLowerCase());
+      return [suggestion, ...filtered].slice(0, 10); // Keep last 10
+    });
+  }, [handleSearch]);
+
+  const handleSearchSubmit = useCallback(() => {
+    if (searchQuery.trim()) {
+      // Add to search history
+      setSearchHistory(prev => {
+        const filtered = prev.filter(s => s.toLowerCase() !== searchQuery.toLowerCase());
+        return [searchQuery, ...filtered].slice(0, 10); // Keep last 10
+      });
+    }
+    setSearchSuggestions([]);
+  }, [searchQuery]);
+
+  const clearSearchHistory = useCallback(() => {
+    setSearchHistory([]);
   }, []);
 
   const handleBack = useCallback(() => {
@@ -349,28 +386,85 @@ export function DiscoverHabitsModal({
 
           {/* Search bar */}
           {view !== "custom" && (
-            <div className="bloom-discover-search">
-              <svg className="bloom-discover-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <path d="M21 21l-4.35-4.35" />
-              </svg>
-              <input
-                ref={searchRef}
-                type="text"
-                className="bloom-discover-search-input"
-                placeholder="Search 177 habits..."
-                value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
-              />
-              {searchQuery && (
-                <button
-                  className="bloom-discover-search-clear"
-                  onClick={() => handleSearch("")}
-                  type="button"
-                  aria-label="Clear search"
-                >
-                  ✕
-                </button>
+            <div className="bloom-discover-search-wrapper">
+              <div className="bloom-discover-search">
+                <svg className="bloom-discover-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input
+                  ref={searchRef}
+                  type="text"
+                  className="bloom-discover-search-input"
+                  placeholder="Search 177 habits..."
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      handleSearchSubmit();
+                    }
+                  }}
+                />
+                {searchQuery && (
+                  <button
+                    className="bloom-discover-search-clear"
+                    onClick={() => handleSearch("")}
+                    type="button"
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              
+              {/* Search suggestions dropdown */}
+              {searchSuggestions.length > 0 && (
+                <div className="bloom-discover-suggestions">
+                  {searchSuggestions.map((suggestion, idx) => (
+                    <button
+                      key={idx}
+                      className="bloom-discover-suggestion"
+                      onClick={() => handleSuggestionClick(suggestion)}
+                      type="button"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                      </svg>
+                      <span>{suggestion}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              
+              {/* Search history (shown when input is empty and history exists) */}
+              {!searchQuery && searchHistory.length > 0 && searchRef.current === document.activeElement && (
+                <div className="bloom-discover-suggestions">
+                  <div className="bloom-discover-suggestions-header">
+                    <span>Recent searches</span>
+                    <button
+                      className="bloom-discover-suggestions-clear"
+                      onClick={clearSearchHistory}
+                      type="button"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  {searchHistory.slice(0, 5).map((historyItem, idx) => (
+                    <button
+                      key={idx}
+                      className="bloom-discover-suggestion"
+                      onClick={() => handleSuggestionClick(historyItem)}
+                      type="button"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>{historyItem}</span>
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
           )}
