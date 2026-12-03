@@ -9,6 +9,11 @@ import { HabitCard } from "@/components/habits/habit-card";
 import { DiscoverHabitsModal } from "@/components/habits/discover-habits-modal";
 import { lagosDate, weekStart, friendlyDate, greeting } from "@/lib/habits/dates";
 import { addDays, dailyHabitProgress, FOUR_HOURS_MS, goalForWeek, timerDisplayMs, weeklySummary, countIncompleteHabits } from "@/lib/sessions/core";
+import {
+  generateDashboardInsights,
+  generateHabitAnalytics,
+  generateWeeklyHeatmap,
+} from "@/lib/habits/analytics";
 import { executeCommand, loadWorkspace, type Command, type Habit, type SessionRow, type SegmentRow, type VersionRow } from "@/lib/sessions/client";
 import { createClient } from "@/lib/supabase/client";
 import { executeDemo, loadDemo, resetDemo, type DemoGoal } from "@/lib/sessions/phase1-mock";
@@ -658,6 +663,22 @@ function ProgressDashboard({ habits, week, today, sessions, onPrevWeek, onNextWe
   if (!allCompletionDays.has(day)) { try { day = addDays(day, -1); } catch { day = today; } }
   while (allCompletionDays.has(day)) { overallStreak++; try { day = addDays(day, -1); } catch { break; } if (overallStreak > 3650) break; }
 
+  // Enhanced analytics
+  const logs = sessions
+    .filter(s => s.status === "completed" && s.completed_on)
+    .map(s => ({
+      id: s.id,
+      habit_id: s.habit_id,
+      user_id: s.user_id,
+      completed_on: s.completed_on!,
+      note: s.note,
+      created_at: s.created_at,
+    }));
+
+  const insights = generateDashboardInsights(habits, logs, today);
+  const habitAnalytics = generateHabitAnalytics(habits, logs, today);
+  const heatmap = generateWeeklyHeatmap(logs, today);
+
   return <>
     {/* Week selector */}
     <div className="bloom-progress-week-nav">
@@ -713,5 +734,135 @@ function ProgressDashboard({ habits, week, today, sessions, onPrevWeek, onNextWe
         ))}
       </div>
     </div>
+
+    {/* Monthly Overview */}
+    <div className="bloom-progress-monthly-card">
+      <h3 className="bloom-progress-section-title">Monthly Overview</h3>
+      <div className="bloom-progress-monthly-stats">
+        <div className="bloom-progress-monthly-stat">
+          <span className="bloom-progress-monthly-value">{insights.completionRateThisMonth}%</span>
+          <span className="bloom-progress-monthly-label">This Month</span>
+        </div>
+        <div className="bloom-progress-monthly-stat">
+          <span className="bloom-progress-monthly-value">{insights.totalCompletions}</span>
+          <span className="bloom-progress-monthly-label">Total Completions</span>
+        </div>
+        <div className="bloom-progress-monthly-stat">
+          <span className="bloom-progress-monthly-value">{insights.activeHabits}</span>
+          <span className="bloom-progress-monthly-label">Active Habits</span>
+        </div>
+      </div>
+    </div>
+
+    {/* Heatmap */}
+    <div className="bloom-progress-heatmap-card">
+      <h3 className="bloom-progress-section-title">Productivity Heatmap</h3>
+      <p className="bloom-progress-section-subtitle">Which days you're most active (last 30 days)</p>
+      <div className="bloom-progress-heatmap">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => {
+          const count = heatmap[day] || 0;
+          const maxVal = Math.max(...Object.values(heatmap), 1);
+          const intensity = count / maxVal;
+          const opacity = 0.2 + intensity * 0.8;
+          return (
+            <div key={day} className="bloom-progress-heatmap-day">
+              <div
+                className="bloom-progress-heatmap-cell"
+                style={{ backgroundColor: `rgba(16, 185, 129, ${opacity})` }}
+              >
+                <span className="bloom-progress-heatmap-count">{count}</span>
+              </div>
+              <span className="bloom-progress-heatmap-label">{day}</span>
+            </div>
+          );
+        })}
+      </div>
+      {insights.bestDay && (
+        <p className="bloom-progress-insight">
+          ✨ Your most productive day is <strong>{insights.bestDay}</strong>
+        </p>
+      )}
+    </div>
+
+    {/* Achievements */}
+    <div className="bloom-progress-achievements-card">
+      <h3 className="bloom-progress-section-title">Your Achievements</h3>
+      <div className="bloom-progress-achievements">
+        {insights.bestHabit && (
+          <div className="bloom-progress-achievement">
+            <div className="bloom-progress-achievement-icon">🏆</div>
+            <div className="bloom-progress-achievement-content">
+              <div className="bloom-progress-achievement-title">Best Performing Habit</div>
+              <div className="bloom-progress-achievement-name">{insights.bestHabit.habitName}</div>
+              <div className="bloom-progress-achievement-stat">
+                {insights.bestHabit.completionRate}% completion rate
+              </div>
+            </div>
+          </div>
+        )}
+        {insights.longestStreak && insights.longestStreak.days > 0 && (
+          <div className="bloom-progress-achievement">
+            <div className="bloom-progress-achievement-icon">🔥</div>
+            <div className="bloom-progress-achievement-content">
+              <div className="bloom-progress-achievement-title">Longest Streak</div>
+              <div className="bloom-progress-achievement-name">{insights.longestStreak.habitName}</div>
+              <div className="bloom-progress-achievement-stat">
+                {insights.longestStreak.days} day{insights.longestStreak.days !== 1 ? "s" : ""}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* Detailed Habit Analytics */}
+    {habitAnalytics.length > 0 && (
+      <div className="bloom-progress-analytics-card">
+        <h3 className="bloom-progress-section-title">Detailed Analytics</h3>
+        <p className="bloom-progress-section-subtitle">Individual habit performance with trends</p>
+        <div className="bloom-progress-analytics-list">
+          {habitAnalytics.map(habit => (
+            <div key={habit.habitId} className="bloom-progress-analytics-item">
+              <div className="bloom-progress-analytics-header">
+                <div className="bloom-progress-analytics-name">{habit.habitName}</div>
+                <div className="bloom-progress-analytics-rate">{habit.completionRate}%</div>
+              </div>
+              <div className="bloom-progress-analytics-bar">
+                <div
+                  className="bloom-progress-analytics-bar-fill"
+                  style={{ width: `${habit.completionRate}%` }}
+                />
+              </div>
+              <div className="bloom-progress-analytics-stats">
+                <div className="bloom-progress-analytics-stat">
+                  <span className="bloom-progress-analytics-stat-label">Current Streak</span>
+                  <span className="bloom-progress-analytics-stat-value">
+                    {habit.streak.current} day{habit.streak.current !== 1 ? "s" : ""}
+                  </span>
+                </div>
+                <div className="bloom-progress-analytics-stat">
+                  <span className="bloom-progress-analytics-stat-label">Longest Streak</span>
+                  <span className="bloom-progress-analytics-stat-value">
+                    {habit.streak.longest} day{habit.streak.longest !== 1 ? "s" : ""}
+                  </span>
+                </div>
+                <div className="bloom-progress-analytics-stat">
+                  <span className="bloom-progress-analytics-stat-label">Weekly Avg</span>
+                  <span className="bloom-progress-analytics-stat-value">{habit.weeklyAverage}x</span>
+                </div>
+                <div className="bloom-progress-analytics-stat">
+                  <span className="bloom-progress-analytics-stat-label">Trend</span>
+                  <span className="bloom-progress-analytics-stat-value">
+                    {habit.monthlyTrend === "up" && "📈"}
+                    {habit.monthlyTrend === "down" && "📉"}
+                    {habit.monthlyTrend === "stable" && "➡️"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
   </>;
 }
