@@ -1,6 +1,5 @@
 "use client";
 
-import { type ReactNode } from "react";
 import { getHabitPhotoUrl } from "@/lib/habits/images";
 import { getHabitColor } from "@/lib/habits/icons";
 import type { Habit } from "@/lib/sessions/client";
@@ -75,7 +74,7 @@ export function HabitCard({
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenDetails(); } }}
       aria-label={`View details for ${habit.name}`}
     >
-      {/* Background image or fallback gradient */}
+      {/* Background: video/image with animated fallback */}
       <div
         className="bloom-v2-card-bg"
         style={!photoUrl ? { background: `linear-gradient(135deg, ${habitColor}88, ${habitColor}44)` } : undefined}
@@ -84,78 +83,81 @@ export function HabitCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photoUrl} alt="" className="bloom-v2-card-img" />
         )}
+        {/* Ambient animation overlay for video-like effect */}
+        <div className="bloom-v2-card-ambient" aria-hidden="true" />
       </div>
 
       {/* Scrim gradient — always present */}
       <div className="bloom-v2-card-scrim" />
 
-      {/* Start timer pill — top left (when no active timer) */}
-      {!hasActiveTimer && (
-        <button
-          className="bloom-v2-card-pill"
-          onClick={(e) => { e.stopPropagation(); onStartTimer(); }}
-          disabled={!enabled}
-          type="button"
-          aria-label={`Start timer for ${habit.name}`}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="5 3 19 12 5 21 5 3" />
-          </svg>
-          Start
-        </button>
-      )}
-
-      {/* Live inline timer — glassmorphism bar, top left */}
-      {hasActiveTimer && (
-        <div className="bloom-v2-card-timer" onClick={(e) => e.stopPropagation()}>
-          <span className={`bloom-v2-card-timer-dot${timerRunning ? "" : " paused"}`} aria-hidden="true" />
-          <span className="bloom-v2-card-timer-clock" role="timer" aria-label={`Elapsed ${timerFmt(timerElapsedMs)}`}>
-            {timerFmt(timerElapsedMs)}
-          </span>
-          <div className="bloom-v2-card-timer-actions">
-            <button
-              className="bloom-v2-card-timer-btn"
-              onClick={onTimerToggle}
-              disabled={!enabled}
-              type="button"
-              aria-label={timerRunning ? "Pause timer" : "Resume timer"}
-            >
-              {timerRunning ? (
-                /* Pause — two clear vertical bars */
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="5" y="3" width="5" height="18" rx="1.5" />
-                  <rect x="14" y="3" width="5" height="18" rx="1.5" />
-                </svg>
-              ) : (
-                /* Play — clear right-pointing triangle */
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M6 3.5a1 1 0 0 1 1.5-.87l12 8.5a1 1 0 0 1 0 1.74l-12 8.5A1 1 0 0 1 6 20.5V3.5z" />
-                </svg>
-              )}
-            </button>
-            <button
-              className="bloom-v2-card-timer-btn bloom-v2-card-timer-complete"
-              onClick={onTimerComplete}
-              disabled={!enabled}
-              type="button"
-              aria-label="Complete session"
-            >
-              {/* Stop/Complete — square with checkmark */}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12l5 5L20 7" />
-              </svg>
-            </button>
+      {/* CENTRAL HERO: Play button or live timer */}
+      <div className="bloom-v2-card-center">
+        {!hasActiveTimer ? (
+          /* Idle state: glassmorphism play button */
+          <button
+            className="bloom-v2-card-hero-play"
+            onClick={(e) => { e.stopPropagation(); onStartTimer(); }}
+            disabled={!enabled}
+            type="button"
+            aria-label={`Start timer for ${habit.name}`}
+          >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 3.5a1 1 0 0 1 1.5-.87l12 8.5a1 1 0 0 1 0 1.74l-12 8.5A1 1 0 0 1 6 20.5V3.5z" />
+            </svg>
+          </button>
+        ) : (
+          /* Active state: glassmorphism timer display */
+          <div className="bloom-v2-card-hero-timer" onClick={(e) => e.stopPropagation()}>
+            <span className={`bloom-v2-card-hero-dot${timerRunning ? "" : " paused"}`} aria-hidden="true" />
+            <span className="bloom-v2-card-hero-clock" role="timer" aria-label={`Elapsed ${timerFmt(timerElapsedMs)}`}>
+              {timerFmt(timerElapsedMs)}
+            </span>
           </div>
+        )}
+      </div>
+
+      {/* BOTTOM CENTER: Timer controls (only when active) */}
+      {hasActiveTimer && (
+        <div className="bloom-v2-card-bottom-controls" onClick={(e) => e.stopPropagation()}>
+          <button
+            className="bloom-v2-card-ctrl-btn"
+            onClick={onTimerToggle}
+            disabled={!enabled}
+            type="button"
+            aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+          >
+            {timerRunning ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="3" width="5" height="18" rx="1.5" />
+                <rect x="14" y="3" width="5" height="18" rx="1.5" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6 3.5a1 1 0 0 1 1.5-.87l12 8.5a1 1 0 0 1 0 1.74l-12 8.5A1 1 0 0 1 6 20.5V3.5z" />
+              </svg>
+            )}
+          </button>
+          <button
+            className="bloom-v2-card-ctrl-btn bloom-v2-card-ctrl-complete"
+            onClick={onTimerComplete}
+            disabled={!enabled}
+            type="button"
+            aria-label="Complete session"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12l5 5L20 7" />
+            </svg>
+          </button>
         </div>
       )}
 
-      {/* Title — bottom left */}
+      {/* BOTTOM LEFT: Title + meta */}
       <div className="bloom-v2-card-info">
         <h3 className="bloom-v2-card-title">{habit.name}</h3>
         {metaText && <p className="bloom-v2-card-meta">{metaText}</p>}
       </div>
 
-      {/* Completion button — bottom right, 56px circle */}
+      {/* BOTTOM RIGHT: Completion check — 56px circle */}
       <button
         className={`bloom-v2-card-check${doneToday ? " done" : ""}`}
         onClick={(e) => { e.stopPropagation(); onToggleDone(); }}
