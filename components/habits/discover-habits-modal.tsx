@@ -8,10 +8,18 @@ import {
   searchHabits,
   getPopularHabits,
   getCategoryById,
+  filterHabits,
   type CatalogCategory,
   type CatalogHabit,
 } from "@/lib/habits/catalog";
 import { getHabitPhotoUrl } from "@/lib/habits/images";
+
+type FilterState = {
+  timerSupport?: boolean;
+  timeRequired?: "quick" | "medium" | "long";
+  difficulty?: "easy" | "moderate" | "challenging";
+  tags?: string[];
+};
 
 type DiscoverHabitsModalProps = {
   userId: string;
@@ -49,6 +57,10 @@ export function DiscoverHabitsModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
+  
+  // Filter state
+  const [filters, setFilters] = useState<FilterState>({});
+  const [showFilters, setShowFilters] = useState(false);
 
   // Custom habit form
   const [customName, setCustomName] = useState("");
@@ -95,6 +107,42 @@ export function DiscoverHabitsModal({
     setSelectedHabit(habit);
     setView("habit-detail");
   }, []);
+
+  const handleFilterToggle = useCallback((key: keyof FilterState, value: any) => {
+    setFilters((prev) => {
+      const newFilters = { ...prev };
+      
+      if (key === "tags") {
+        // Handle tags array
+        const tags = newFilters.tags || [];
+        const tagIndex = tags.indexOf(value);
+        if (tagIndex >= 0) {
+          tags.splice(tagIndex, 1);
+          if (tags.length === 0) {
+            delete newFilters.tags;
+          }
+        } else {
+          tags.push(value);
+          newFilters.tags = tags;
+        }
+      } else {
+        // Handle single value filters (toggle on/off)
+        if (newFilters[key] === value) {
+          delete newFilters[key];
+        } else {
+          newFilters[key] = value;
+        }
+      }
+      
+      return newFilters;
+    });
+  }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setFilters({});
+  }, []);
+
+  const hasActiveFilters = Object.keys(filters).length > 0;
 
   const handleAddLibraryHabit = useCallback(
     async (habit: CatalogHabit) => {
@@ -152,7 +200,38 @@ export function DiscoverHabitsModal({
     [customName, customDesc, customTime, customCategory, onAddHabit, onClose]
   );
 
-  const currentHabits = view === "search" ? searchResults : habits;
+  // Apply filters to current habits
+  const applyFilters = useCallback((habitsList: CatalogHabit[]) => {
+    if (!hasActiveFilters) return habitsList;
+    
+    return habitsList.filter((habit) => {
+      // Filter by timer support
+      if (filters.timerSupport !== undefined && habit.supports_timer !== filters.timerSupport) {
+        return false;
+      }
+      
+      // Filter by time required
+      if (filters.timeRequired && habit.time_required !== filters.timeRequired) {
+        return false;
+      }
+      
+      // Filter by difficulty
+      if (filters.difficulty && habit.difficulty !== filters.difficulty) {
+        return false;
+      }
+      
+      // Filter by tags (habit must have at least one of the selected tags)
+      if (filters.tags && filters.tags.length > 0) {
+        if (!habit.tags || !filters.tags.some(tag => habit.tags!.includes(tag))) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }, [filters, hasActiveFilters]);
+
+  const currentHabits = applyFilters(view === "search" ? searchResults : habits);
 
   return (
     <div
@@ -340,6 +419,124 @@ export function DiscoverHabitsModal({
           {/* Category Detail / Search Results */}
           {!loading && (view === "category-detail" || view === "search") && (
             <>
+              {/* Filter Controls */}
+              <div className="bloom-discover-filters">
+                <button
+                  className={`bloom-discover-filter-toggle${showFilters ? " active" : ""}`}
+                  onClick={() => setShowFilters(!showFilters)}
+                  type="button"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                  </svg>
+                  <span>Filters</span>
+                  {hasActiveFilters && (
+                    <span className="bloom-discover-filter-badge">
+                      {Object.keys(filters).length}
+                    </span>
+                  )}
+                </button>
+                
+                {hasActiveFilters && (
+                  <button
+                    className="bloom-discover-filter-clear"
+                    onClick={handleClearFilters}
+                    type="button"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+
+              {/* Filter Chips */}
+              {showFilters && (
+                <div className="bloom-discover-filter-panel">
+                  {/* Timer Support */}
+                  <div className="bloom-discover-filter-group">
+                    <label className="bloom-discover-filter-label">Timer Support</label>
+                    <div className="bloom-discover-filter-chips">
+                      <button
+                        className={`bloom-discover-filter-chip${filters.timerSupport === true ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("timerSupport", true)}
+                        type="button"
+                      >
+                        ⏱ With Timer
+                      </button>
+                      <button
+                        className={`bloom-discover-filter-chip${filters.timerSupport === false ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("timerSupport", false)}
+                        type="button"
+                      >
+                        ✓ Quick Complete
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Time Required */}
+                  <div className="bloom-discover-filter-group">
+                    <label className="bloom-discover-filter-label">Time Required</label>
+                    <div className="bloom-discover-filter-chips">
+                      <button
+                        className={`bloom-discover-filter-chip${filters.timeRequired === "quick" ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("timeRequired", "quick")}
+                        type="button"
+                      >
+                        ⚡ Quick
+                      </button>
+                      <button
+                        className={`bloom-discover-filter-chip${filters.timeRequired === "medium" ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("timeRequired", "medium")}
+                        type="button"
+                      >
+                        ⏰ Medium
+                      </button>
+                      <button
+                        className={`bloom-discover-filter-chip${filters.timeRequired === "long" ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("timeRequired", "long")}
+                        type="button"
+                      >
+                        📅 Long
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Difficulty */}
+                  <div className="bloom-discover-filter-group">
+                    <label className="bloom-discover-filter-label">Difficulty</label>
+                    <div className="bloom-discover-filter-chips">
+                      <button
+                        className={`bloom-discover-filter-chip${filters.difficulty === "easy" ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("difficulty", "easy")}
+                        type="button"
+                      >
+                        Easy
+                      </button>
+                      <button
+                        className={`bloom-discover-filter-chip${filters.difficulty === "moderate" ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("difficulty", "moderate")}
+                        type="button"
+                      >
+                        Moderate
+                      </button>
+                      <button
+                        className={`bloom-discover-filter-chip${filters.difficulty === "challenging" ? " active" : ""}`}
+                        onClick={() => handleFilterToggle("difficulty", "challenging")}
+                        type="button"
+                      >
+                        Challenging
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Results count */}
+              {hasActiveFilters && (
+                <p className="bloom-discover-results-count">
+                  {currentHabits.length} {currentHabits.length === 1 ? "habit" : "habits"} found
+                </p>
+              )}
+
               {currentHabits.length === 0 ? (
                 <div className="bloom-discover-empty">
                   <p>No habits found.</p>
