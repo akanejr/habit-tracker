@@ -97,70 +97,65 @@ export function HabitCard({
         type="button"
         aria-label={doneToday ? `${habit.name} done — tap to undo` : `Mark ${habit.name} as done`}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        <svg className="bloom-v2-card-check-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path className="bloom-v2-card-check-path" d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </button>
 
-      {/* BOTTOM-CENTER: Main control area */}
+      {/* Timer display (above controls when active) */}
+      {hasActiveTimer && (
+        <div className="bloom-v2-card-timer-display" onClick={(e) => e.stopPropagation()}>
+          <span className={`bloom-v2-card-timer-dot${timerRunning ? "" : " paused"}`} aria-hidden="true" />
+          <span className="bloom-v2-card-timer-clock" role="timer" aria-label={`Elapsed ${timerFmt(timerElapsedMs)}`}>
+            {timerFmt(timerElapsedMs)}
+          </span>
+        </div>
+      )}
+
+      {/* BOTTOM-CENTER: Play/Pause and Stop controls */}
       <div className="bloom-v2-card-controls" onClick={(e) => e.stopPropagation()}>
-        {!hasActiveTimer ? (
-          /* Idle state: glassmorphism play button */
-          <button
-            className="bloom-v2-card-play"
-            onClick={onStartTimer}
-            disabled={!enabled}
-            type="button"
-            aria-label={`Start timer for ${habit.name}`}
-          >
+        {/* Play/Pause toggle button */}
+        <button
+          className={`bloom-v2-card-play-pause${hasActiveTimer ? " active" : ""}`}
+          onClick={hasActiveTimer ? onTimerToggle : onStartTimer}
+          disabled={!enabled}
+          type="button"
+          aria-label={
+            !hasActiveTimer
+              ? `Start timer for ${habit.name}`
+              : timerRunning
+              ? "Pause timer"
+              : "Resume timer"
+          }
+        >
+          {hasActiveTimer && timerRunning ? (
+            /* Pause icon */
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="3" width="5" height="18" rx="1.5" />
+              <rect x="14" y="3" width="5" height="18" rx="1.5" />
+            </svg>
+          ) : (
+            /* Play icon */
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M6 3.5a1 1 0 0 1 1.5-.87l12 8.5a1 1 0 0 1 0 1.74l-12 8.5A1 1 0 0 1 6 20.5V3.5z" />
             </svg>
-            <span className="bloom-v2-card-play-label">Start</span>
+          )}
+          {!hasActiveTimer && <span className="bloom-v2-card-play-label">Start</span>}
+        </button>
+
+        {/* Stop button (only visible when timer is active) */}
+        {hasActiveTimer && (
+          <button
+            className="bloom-v2-card-stop"
+            onClick={onTimerComplete}
+            disabled={!enabled}
+            type="button"
+            aria-label="Stop session"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+            </svg>
           </button>
-        ) : (
-          /* Active state: timer display with pause/complete controls */
-          <div className="bloom-v2-card-timer-group">
-            {/* Timer display */}
-            <div className="bloom-v2-card-timer-display">
-              <span className={`bloom-v2-card-timer-dot${timerRunning ? "" : " paused"}`} aria-hidden="true" />
-              <span className="bloom-v2-card-timer-clock" role="timer" aria-label={`Elapsed ${timerFmt(timerElapsedMs)}`}>
-                {timerFmt(timerElapsedMs)}
-              </span>
-            </div>
-            {/* Timer controls */}
-            <div className="bloom-v2-card-timer-actions">
-              <button
-                className="bloom-v2-card-ctrl-btn"
-                onClick={onTimerToggle}
-                disabled={!enabled}
-                type="button"
-                aria-label={timerRunning ? "Pause timer" : "Resume timer"}
-              >
-                {timerRunning ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <rect x="5" y="3" width="5" height="18" rx="1.5" />
-                    <rect x="14" y="3" width="5" height="18" rx="1.5" />
-                  </svg>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M6 3.5a1 1 0 0 1 1.5-.87l12 8.5a1 1 0 0 1 0 1.74l-12 8.5A1 1 0 0 1 6 20.5V3.5z" />
-                  </svg>
-                )}
-              </button>
-              <button
-                className="bloom-v2-card-ctrl-btn bloom-v2-card-ctrl-complete"
-                onClick={onTimerComplete}
-                disabled={!enabled}
-                type="button"
-                aria-label="Complete session"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12l5 5L20 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
         )}
       </div>
 
