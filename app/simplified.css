@@ -1541,7 +1541,7 @@
   position: absolute;
   bottom: 14px;
   left: 16px;
-  right: 80px;
+  max-width: calc(50% - 56px);
   z-index: 2;
   pointer-events: none;
 }
