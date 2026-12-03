@@ -36,7 +36,15 @@ type DiscoverHabitsModalProps = {
   }) => Promise<void>;
 };
 
-type View = "categories" | "category-detail" | "search" | "custom" | "habit-detail";
+type View = "categories" | "category-detail" | "search" | "custom" | "habit-detail" | "configure";
+
+type HabitConfig = {
+  frequency: "daily" | "weekly" | "custom";
+  customDays: string[];
+  preferredTime: string;
+  weeklyGoal: number;
+  goalType: "minutes" | "sessions";
+};
 
 export function DiscoverHabitsModal({
   userId,
@@ -61,6 +69,16 @@ export function DiscoverHabitsModal({
   // Filter state
   const [filters, setFilters] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
+
+  // Configuration state
+  const [habitToConfigure, setHabitToConfigure] = useState<CatalogHabit | null>(null);
+  const [habitConfig, setHabitConfig] = useState<HabitConfig>({
+    frequency: "daily",
+    customDays: [],
+    preferredTime: "",
+    weeklyGoal: 3,
+    goalType: "sessions",
+  });
 
   // Custom habit form
   const [customName, setCustomName] = useState("");
@@ -95,6 +113,10 @@ export function DiscoverHabitsModal({
       // Go back to previous view (category-detail or search)
       setView(selectedCategory ? "category-detail" : searchQuery ? "search" : "categories");
       setSelectedHabit(null);
+    } else if (view === "configure") {
+      // Go back to habit detail
+      setView("habit-detail");
+      setHabitToConfigure(null);
     } else {
       setView("categories");
       setSelectedCategory(null);
@@ -145,6 +167,26 @@ export function DiscoverHabitsModal({
   const hasActiveFilters = Object.keys(filters).length > 0;
 
   const handleAddLibraryHabit = useCallback(
+    (habit: CatalogHabit) => {
+      if (!enabled || adding) return;
+      
+      // Pre-fill configuration based on habit metadata
+      const defaultConfig: HabitConfig = {
+        frequency: "daily",
+        customDays: [],
+        preferredTime: "",
+        weeklyGoal: habit.supports_timer ? 3 : 5,
+        goalType: habit.supports_timer ? "minutes" : "sessions",
+      };
+      
+      setHabitToConfigure(habit);
+      setHabitConfig(defaultConfig);
+      setView("configure");
+    },
+    [enabled, adding]
+  );
+
+  const handleQuickAdd = useCallback(
     async (habit: CatalogHabit) => {
       if (!enabled || adding) return;
       setAdding(habit.id);
@@ -167,6 +209,45 @@ export function DiscoverHabitsModal({
     },
     [enabled, adding, onAddHabit]
   );
+
+  const handleConfigSubmit = useCallback(
+    async (e: FormEvent) => {
+      e.preventDefault();
+      if (!habitToConfigure || !enabled) return;
+      
+      setAdding(habitToConfigure.id);
+      setError("");
+      
+      try {
+        await onAddHabit({
+          name: habitToConfigure.name,
+          description: habitToConfigure.description,
+          preferred_time: habitConfig.preferredTime || null,
+          image_url: null,
+          image_key: habitToConfigure.image_key,
+          category: habitToConfigure.category_id,
+        });
+        
+        setAddedIds((prev) => new Set(prev).add(habitToConfigure.id));
+        setHabitToConfigure(null);
+        setView("categories");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to add habit.");
+      } finally {
+        setAdding(null);
+      }
+    },
+    [habitToConfigure, habitConfig, enabled, onAddHabit]
+  );
+
+  const handleDayToggle = useCallback((day: string) => {
+    setHabitConfig((prev) => {
+      const days = prev.customDays.includes(day)
+        ? prev.customDays.filter(d => d !== day)
+        : [...prev.customDays, day];
+      return { ...prev, customDays: days };
+    });
+  }, []);
 
   const handleCustomSubmit = useCallback(
     async (e: FormEvent) => {
@@ -257,6 +338,7 @@ export function DiscoverHabitsModal({
               {view === "search" && `Search: "${searchQuery}"`}
               {view === "custom" && "Create Custom Habit"}
               {view === "habit-detail" && selectedHabit?.name}
+              {view === "configure" && "Configure Habit"}
             </h2>
             <button className="bloom-discover-close" onClick={onClose} type="button" aria-label="Close">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -774,6 +856,163 @@ export function DiscoverHabitsModal({
                     )}
                   </button>
                 </div>
+              </div>
+            );
+          })()}
+
+          {/* Configure Habit View */}
+          {!loading && view === "configure" && habitToConfigure && (() => {
+            const category = getCategoryById(habitToConfigure.category_id);
+            const imageUrl = getHabitPhotoUrl({
+              image_key: habitToConfigure.image_key,
+              name: habitToConfigure.name,
+              category: habitToConfigure.category_id,
+            });
+            const isAdding = adding === habitToConfigure.id;
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+            return (
+              <div className="bloom-discover-configure">
+                <div className="bloom-discover-configure-header">
+                  <div className="bloom-discover-configure-image">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={imageUrl} alt={habitToConfigure.name} />
+                  </div>
+                  <div className="bloom-discover-configure-info">
+                    {category && (
+                      <span className="bloom-discover-configure-category">
+                        {category.icon} {category.name}
+                      </span>
+                    )}
+                    <h3 className="bloom-discover-configure-title">{habitToConfigure.name}</h3>
+                  </div>
+                </div>
+
+                <form onSubmit={(e) => void handleConfigSubmit(e)} className="bloom-discover-configure-form">
+                  {/* Frequency */}
+                  <div className="bloom-discover-configure-section">
+                    <label className="bloom-discover-configure-label">How often?</label>
+                    <div className="bloom-discover-configure-options">
+                      <button
+                        type="button"
+                        className={`bloom-discover-configure-option${habitConfig.frequency === "daily" ? " active" : ""}`}
+                        onClick={() => setHabitConfig(prev => ({ ...prev, frequency: "daily" }))}
+                      >
+                        Daily
+                      </button>
+                      <button
+                        type="button"
+                        className={`bloom-discover-configure-option${habitConfig.frequency === "weekly" ? " active" : ""}`}
+                        onClick={() => setHabitConfig(prev => ({ ...prev, frequency: "weekly" }))}
+                      >
+                        Weekly
+                      </button>
+                      <button
+                        type="button"
+                        className={`bloom-discover-configure-option${habitConfig.frequency === "custom" ? " active" : ""}`}
+                        onClick={() => setHabitConfig(prev => ({ ...prev, frequency: "custom" }))}
+                      >
+                        Custom
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Custom Days */}
+                  {habitConfig.frequency === "custom" && (
+                    <div className="bloom-discover-configure-section">
+                      <label className="bloom-discover-configure-label">Select days</label>
+                      <div className="bloom-discover-configure-days">
+                        {days.map(day => (
+                          <button
+                            key={day}
+                            type="button"
+                            className={`bloom-discover-configure-day${habitConfig.customDays.includes(day) ? " active" : ""}`}
+                            onClick={() => handleDayToggle(day)}
+                          >
+                            {day}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Preferred Time */}
+                  <div className="bloom-discover-configure-section">
+                    <label className="bloom-discover-configure-label" htmlFor="config-time">
+                      Preferred time (optional)
+                    </label>
+                    <input
+                      id="config-time"
+                      type="time"
+                      className="bloom-discover-configure-input"
+                      value={habitConfig.preferredTime}
+                      onChange={(e) => setHabitConfig(prev => ({ ...prev, preferredTime: e.target.value }))}
+                      disabled={!enabled}
+                    />
+                  </div>
+
+                  {/* Weekly Goal */}
+                  <div className="bloom-discover-configure-section">
+                    <label className="bloom-discover-configure-label">
+                      Weekly goal
+                    </label>
+                    <div className="bloom-discover-configure-goal">
+                      <input
+                        type="number"
+                        min="1"
+                        max="60"
+                        className="bloom-discover-configure-input bloom-discover-configure-goal-input"
+                        value={habitConfig.weeklyGoal}
+                        onChange={(e) => setHabitConfig(prev => ({ ...prev, weeklyGoal: parseInt(e.target.value) || 1 }))}
+                        disabled={!enabled}
+                      />
+                      <div className="bloom-discover-configure-goal-type">
+                        <button
+                          type="button"
+                          className={`bloom-discover-configure-option${habitConfig.goalType === "minutes" ? " active" : ""}`}
+                          onClick={() => setHabitConfig(prev => ({ ...prev, goalType: "minutes" }))}
+                          disabled={!habitToConfigure.supports_timer}
+                        >
+                          minutes
+                        </button>
+                        <button
+                          type="button"
+                          className={`bloom-discover-configure-option${habitConfig.goalType === "sessions" ? " active" : ""}`}
+                          onClick={() => setHabitConfig(prev => ({ ...prev, goalType: "sessions" }))}
+                        >
+                          times
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {error && <p className="bloom-discover-error">{error}</p>}
+
+                  <div className="bloom-discover-configure-actions">
+                    <button
+                      type="button"
+                      className="bloom-discover-configure-skip"
+                      onClick={() => handleQuickAdd(habitToConfigure)}
+                      disabled={!enabled || isAdding}
+                    >
+                      {isAdding ? "Adding..." : "Quick Add"}
+                    </button>
+                    <button
+                      type="submit"
+                      className="bloom-discover-configure-submit"
+                      disabled={!enabled || isAdding}
+                    >
+                      {isAdding ? (
+                        <>
+                          <span className="bloom-discover-add-spinner" />
+                          <span>Adding...</span>
+                        </>
+                      ) : (
+                        "Add Habit"
+                      )}
+                    </button>
+                  </div>
+                </form>
               </div>
             );
           })()}

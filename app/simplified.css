@@ -3284,6 +3284,244 @@
   margin: 0 0 12px 0;
 }
 
+/* Configure Habit View */
+.bloom-discover-configure {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bloom-discover-configure-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.bloom-discover-configure-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bloom-discover-configure-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bloom-discover-configure-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bloom-discover-configure-category {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.bloom-discover-configure-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.bloom-discover-configure-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bloom-discover-configure-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bloom-discover-configure-label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bloom-discover-configure-options {
+  display: flex;
+  gap: 8px;
+}
+
+.bloom-discover-configure-option {
+  flex: 1;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bloom-discover-configure-option:hover:not(:disabled) {
+  background: var(--tab);
+  border-color: var(--ring);
+}
+
+.bloom-discover-configure-option.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on);
+  font-weight: 600;
+}
+
+.bloom-discover-configure-option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bloom-discover-configure-days {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bloom-discover-configure-day {
+  width: 52px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bloom-discover-configure-day:hover {
+  background: var(--tab);
+  border-color: var(--ring);
+}
+
+.bloom-discover-configure-day.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on);
+  font-weight: 600;
+}
+
+.bloom-discover-configure-input {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  transition: border-color 0.15s ease;
+}
+
+.bloom-discover-configure-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.bloom-discover-configure-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bloom-discover-configure-goal {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.bloom-discover-configure-goal-input {
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.bloom-discover-configure-goal-type {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+
+.bloom-discover-configure-goal-type .bloom-discover-configure-option {
+  flex: 1;
+}
+
+.bloom-discover-configure-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.bloom-discover-configure-skip {
+  flex: 1;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bloom-discover-configure-skip:hover:not(:disabled) {
+  background: var(--tab);
+  border-color: var(--ring);
+}
+
+.bloom-discover-configure-skip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bloom-discover-configure-submit {
+  flex: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent);
+  color: var(--on);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bloom-discover-configure-submit:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.bloom-discover-configure-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Responsive */
 @media (max-width: 420px) {
   .bloom-discover-categories {
@@ -3331,6 +3569,50 @@
     height: 32px;
     padding: 0 12px;
     font-size: 12px;
+  }
+
+  .bloom-discover-configure-header {
+    gap: 12px;
+  }
+
+  .bloom-discover-configure-image {
+    width: 64px;
+    height: 64px;
+  }
+
+  .bloom-discover-configure-title {
+    font-size: 20px;
+  }
+
+  .bloom-discover-configure-options {
+    flex-direction: column;
+  }
+
+  .bloom-discover-configure-option {
+    width: 100%;
+  }
+
+  .bloom-discover-configure-days {
+    gap: 6px;
+  }
+
+  .bloom-discover-configure-day {
+    width: 44px;
+    height: 40px;
+    font-size: 12px;
+  }
+
+  .bloom-discover-configure-goal {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bloom-discover-configure-goal-input {
+    width: 100%;
+  }
+
+  .bloom-discover-configure-actions {
+    flex-direction: column;
   }
 }
 
