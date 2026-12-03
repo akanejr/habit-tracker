@@ -799,10 +799,26 @@
   color: var(--accent) !important;
   font-weight: 600;
   font-size: 14px;
-  background: none !important;
-  border: none !important;
-  padding: 0 !important;
-  min-height: auto !important;
+  background: var(--bg-soft) !important;
+  border: 1px solid var(--line) !important;
+  padding: 8px 16px !important;
+  min-height: 40px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.bloom-workspace .bloom-back-button:hover {
+  background: var(--surface) !important;
+  border-color: var(--ring) !important;
+  transform: translateX(-2px);
+}
+
+.bloom-workspace .bloom-back-button:active {
+  transform: translateX(0);
 }
 
 .bloom-workspace .bloom-detail-hero h1 {
@@ -2365,23 +2381,34 @@
 }
 
 .bloom-discover-back {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   border: 1px solid var(--line);
-  background: transparent;
+  background: var(--bg-soft);
   color: var(--text);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
   flex-shrink: 0;
-  padding: 0;
 }
 
 .bloom-discover-back:hover {
-  background: var(--tab);
+  background: var(--surface);
+  border-color: var(--ring);
+  transform: translateX(-2px);
+}
+
+.bloom-discover-back:active {
+  transform: translateX(0);
+}
+
+.bloom-discover-back svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.5;
 }
 
 .bloom-discover-title {
