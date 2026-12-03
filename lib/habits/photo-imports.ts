@@ -25,6 +25,14 @@ import stretching from "@/public/images/habits/photos/stretching.jpg";
 import cleaning from "@/public/images/habits/photos/cleaning.jpg";
 import healthyEating from "@/public/images/habits/photos/healthy-eating.jpg";
 import gratitude from "@/public/images/habits/photos/gratitude.jpg";
+import bibleReading from "@/public/images/habits/photos/bible-reading.jpg";
+import languageLearning from "@/public/images/habits/photos/language-learning.jpg";
+import podcast from "@/public/images/habits/photos/podcast.jpg";
+import publicSpeaking from "@/public/images/habits/photos/public-speaking.jpg";
+import puzzles from "@/public/images/habits/photos/puzzles.jpg";
+import sports from "@/public/images/habits/photos/sports.jpg";
+import morningRoutine from "@/public/images/habits/photos/morning-routine.jpg";
+import drawing from "@/public/images/habits/photos/drawing.jpg";
 
 export const IMPORTED_PHOTOS: Record<string, string> = {
   running: running.src,
@@ -50,4 +58,12 @@ export const IMPORTED_PHOTOS: Record<string, string> = {
   cleaning: cleaning.src,
   "healthy-eating": healthyEating.src,
   gratitude: gratitude.src,
+  "bible-reading": bibleReading.src,
+  "language-learning": languageLearning.src,
+  podcast: podcast.src,
+  "public-speaking": publicSpeaking.src,
+  puzzles: puzzles.src,
+  sports: sports.src,
+  "morning-routine": morningRoutine.src,
+  drawing: drawing.src,
 };

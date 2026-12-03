@@ -171,6 +171,48 @@ export function getHabitPhotoKey(habitName: string): string {
     return "cleaning";
   }
 
+  // Bible Reading
+  if (name.includes("bible") || name.includes("scripture")) {
+    return "bible-reading";
+  }
+
+  // Language Learning
+  if (name.includes("language") || name.includes("vocabulary") || name.includes("vocab")) {
+    return "language-learning";
+  }
+
+  // Podcast
+  if (name.includes("podcast") || name.includes("audio") || name.includes("listen")) {
+    return "podcast";
+  }
+
+  // Public Speaking
+  if (name.includes("speak") || name.includes("presentation") || name.includes("speech") ||
+      name.includes("communicat") || name.includes("talk")) {
+    return "public-speaking";
+  }
+
+  // Puzzles
+  if (name.includes("puzzle") || name.includes("problem") || name.includes("logic")) {
+    return "puzzles";
+  }
+
+  // Sports
+  if (name.includes("sport") || name.includes("basketball") || name.includes("soccer") ||
+      name.includes("football") || name.includes("tennis") || name.includes("game")) {
+    return "sports";
+  }
+
+  // Morning Routine
+  if (name.includes("morning") || name.includes("wake") || name.includes("sunrise")) {
+    return "morning-routine";
+  }
+
+  // Drawing
+  if (name.includes("draw") || name.includes("sketch") || name.includes("doodle")) {
+    return "drawing";
+  }
+
   // Default fallback
   return "fallback";
 }
