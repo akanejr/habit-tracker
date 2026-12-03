@@ -105,42 +105,47 @@ export function HabitCard({
         </button>
       )}
 
-      {/* Live inline timer — top left, replaces Start pill when active */}
+      {/* Live inline timer — glassmorphism bar, top left */}
       {hasActiveTimer && (
         <div className="bloom-v2-card-timer" onClick={(e) => e.stopPropagation()}>
-          <span className="bloom-v2-card-timer-dot" aria-hidden="true" />
+          <span className={`bloom-v2-card-timer-dot${timerRunning ? "" : " paused"}`} aria-hidden="true" />
           <span className="bloom-v2-card-timer-clock" role="timer" aria-label={`Elapsed ${timerFmt(timerElapsedMs)}`}>
             {timerFmt(timerElapsedMs)}
           </span>
-          <button
-            className="bloom-v2-card-timer-btn"
-            onClick={onTimerToggle}
-            disabled={!enabled}
-            type="button"
-            aria-label={timerRunning ? "Pause timer" : "Resume timer"}
-          >
-            {timerRunning ? (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="16" rx="1" />
-                <rect x="14" y="4" width="4" height="16" rx="1" />
+          <div className="bloom-v2-card-timer-actions">
+            <button
+              className="bloom-v2-card-timer-btn"
+              onClick={onTimerToggle}
+              disabled={!enabled}
+              type="button"
+              aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+            >
+              {timerRunning ? (
+                /* Pause — two clear vertical bars */
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="3" width="5" height="18" rx="1.5" />
+                  <rect x="14" y="3" width="5" height="18" rx="1.5" />
+                </svg>
+              ) : (
+                /* Play — clear right-pointing triangle */
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6 3.5a1 1 0 0 1 1.5-.87l12 8.5a1 1 0 0 1 0 1.74l-12 8.5A1 1 0 0 1 6 20.5V3.5z" />
+                </svg>
+              )}
+            </button>
+            <button
+              className="bloom-v2-card-timer-btn bloom-v2-card-timer-complete"
+              onClick={onTimerComplete}
+              disabled={!enabled}
+              type="button"
+              aria-label="Complete session"
+            >
+              {/* Stop/Complete — square with checkmark */}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12l5 5L20 7" />
               </svg>
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-            )}
-          </button>
-          <button
-            className="bloom-v2-card-timer-btn bloom-v2-card-timer-complete"
-            onClick={onTimerComplete}
-            disabled={!enabled}
-            type="button"
-            aria-label="Complete session"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </button>
+            </button>
+          </div>
         </div>
       )}
 
