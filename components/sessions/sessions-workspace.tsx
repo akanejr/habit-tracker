@@ -625,6 +625,7 @@ function ProgressDashboard({ habits, week, today, sessions, onPrevWeek, onNextWe
   onNextWeek: () => void;
   canGoNext: boolean;
 }) {
+  const [progressTab, setProgressTab] = useState<"overview" | "habits" | "insights">("overview");
   const L = ["M","T","W","T","F","S","S"];
 
   // Compute week completions (all habits)
@@ -680,189 +681,249 @@ function ProgressDashboard({ habits, week, today, sessions, onPrevWeek, onNextWe
   const heatmap = generateWeeklyHeatmap(logs, today);
 
   return <>
-    {/* Week selector */}
-    <div className="bloom-progress-week-nav">
-      <button className="bloom-progress-nav-btn" onClick={onPrevWeek} type="button">← Prev</button>
-      <span className="bloom-progress-week-label">{week.slice(5)} — {addDays(week,6).slice(5)}</span>
-      <button className="bloom-progress-nav-btn" onClick={onNextWeek} disabled={!canGoNext} type="button">Next →</button>
+    {/* Tab Navigation */}
+    <div className="bloom-progress-tabs">
+      <button
+        className={`bloom-progress-tab ${progressTab === "overview" ? "active" : ""}`}
+        onClick={() => setProgressTab("overview")}
+        type="button"
+      >
+        Overview
+      </button>
+      <button
+        className={`bloom-progress-tab ${progressTab === "habits" ? "active" : ""}`}
+        onClick={() => setProgressTab("habits")}
+        type="button"
+      >
+        Habits
+      </button>
+      <button
+        className={`bloom-progress-tab ${progressTab === "insights" ? "active" : ""}`}
+        onClick={() => setProgressTab("insights")}
+        type="button"
+      >
+        Insights
+      </button>
     </div>
 
-    {/* Stats cards */}
-    <div className="bloom-progress-stats">
-      <div className="bloom-progress-stat">
-        <span className="bloom-progress-stat-value">{completionRate}%</span>
-        <span className="bloom-progress-stat-label">Completion rate</span>
+    {/* OVERVIEW TAB */}
+    {progressTab === "overview" && <>
+      {/* Key Metrics */}
+      <div className="bloom-progress-metrics">
+        <div className="bloom-progress-metric bloom-progress-metric--primary">
+          <div className="bloom-progress-metric-value">{completionRate}%</div>
+          <div className="bloom-progress-metric-label">This Week</div>
+        </div>
+        <div className="bloom-progress-metric">
+          <div className="bloom-progress-metric-value">{overallStreak > 0 ? `${overallStreak}d` : "—"}</div>
+          <div className="bloom-progress-metric-label">Streak</div>
+        </div>
+        <div className="bloom-progress-metric">
+          <div className="bloom-progress-metric-value">{insights.completionRateThisMonth}%</div>
+          <div className="bloom-progress-metric-label">This Month</div>
+        </div>
       </div>
-      <div className="bloom-progress-stat">
-        <span className="bloom-progress-stat-value">{totalWeekSessions}</span>
-        <span className="bloom-progress-stat-label">Sessions this week</span>
-      </div>
-      <div className="bloom-progress-stat">
-        <span className="bloom-progress-stat-value">{overallStreak > 0 ? `${overallStreak}d` : "—"}</span>
-        <span className="bloom-progress-stat-label">Current streak</span>
-      </div>
-    </div>
 
-    {/* Weekly chart */}
-    <div className="bloom-progress-chart-card">
-      <h3 className="bloom-progress-section-title">Daily completions</h3>
-      <div className="bloom-progress-chart">
-        {chartData.map((d, i) => (
-          <div className={`bloom-progress-bar-col${d.isToday ? " is-today" : ""}`} key={i}>
-            <span className="bloom-progress-bar-count">{d.count || ""}</span>
-            <div className="bloom-progress-bar-track">
-              <div className={`bloom-progress-bar${d.count > 0 ? " has-data" : ""}`} style={{height: `${d.pct}%`}} />
-            </div>
-            <span className="bloom-progress-bar-label">{d.label}</span>
+      {/* Weekly Chart */}
+      <div className="bloom-progress-card">
+        <div className="bloom-progress-card-header">
+          <h3 className="bloom-progress-card-title">Weekly Activity</h3>
+          <div className="bloom-progress-week-nav">
+            <button className="bloom-progress-nav-btn" onClick={onPrevWeek} type="button" aria-label="Previous week">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <span className="bloom-progress-week-label">{week.slice(5)} — {addDays(week,6).slice(5)}</span>
+            <button className="bloom-progress-nav-btn" onClick={onNextWeek} disabled={!canGoNext} type="button" aria-label="Next week">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </button>
           </div>
-        ))}
-      </div>
-    </div>
-
-    {/* Per-habit breakdown */}
-    <div className="bloom-progress-habits-card">
-      <h3 className="bloom-progress-section-title">Habit performance</h3>
-      <div className="bloom-progress-habits-list">
-        {habitPerf.map(({ habit, count, totalMs }) => (
-          <div className="bloom-progress-habit-row" key={habit.id}>
-            <span className="bloom-progress-habit-name">{habit.name}</span>
-            <span className="bloom-progress-habit-stats">
-              {count} {count === 1 ? "session" : "sessions"}
-              {totalMs > 0 ? ` · ${shortDuration(totalMs)}` : ""}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    {/* Monthly Overview */}
-    <div className="bloom-progress-monthly-card">
-      <h3 className="bloom-progress-section-title">Monthly Overview</h3>
-      <div className="bloom-progress-monthly-stats">
-        <div className="bloom-progress-monthly-stat">
-          <span className="bloom-progress-monthly-value">{insights.completionRateThisMonth}%</span>
-          <span className="bloom-progress-monthly-label">This Month</span>
         </div>
-        <div className="bloom-progress-monthly-stat">
-          <span className="bloom-progress-monthly-value">{insights.totalCompletions}</span>
-          <span className="bloom-progress-monthly-label">Total Completions</span>
-        </div>
-        <div className="bloom-progress-monthly-stat">
-          <span className="bloom-progress-monthly-value">{insights.activeHabits}</span>
-          <span className="bloom-progress-monthly-label">Active Habits</span>
-        </div>
-      </div>
-    </div>
-
-    {/* Heatmap */}
-    <div className="bloom-progress-heatmap-card">
-      <h3 className="bloom-progress-section-title">Productivity Heatmap</h3>
-      <p className="bloom-progress-section-subtitle">Which days you're most active (last 30 days)</p>
-      <div className="bloom-progress-heatmap">
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => {
-          const count = heatmap[day] || 0;
-          const maxVal = Math.max(...Object.values(heatmap), 1);
-          const intensity = count / maxVal;
-          const opacity = 0.2 + intensity * 0.8;
-          return (
-            <div key={day} className="bloom-progress-heatmap-day">
-              <div
-                className="bloom-progress-heatmap-cell"
-                style={{ backgroundColor: `rgba(16, 185, 129, ${opacity})` }}
-              >
-                <span className="bloom-progress-heatmap-count">{count}</span>
+        <div className="bloom-progress-chart">
+          {chartData.map((d, i) => (
+            <div className={`bloom-progress-bar-col${d.isToday ? " is-today" : ""}`} key={i}>
+              <span className="bloom-progress-bar-count">{d.count || ""}</span>
+              <div className="bloom-progress-bar-track">
+                <div className={`bloom-progress-bar${d.count > 0 ? " has-data" : ""}`} style={{height: `${d.pct}%`}} />
               </div>
-              <span className="bloom-progress-heatmap-label">{day}</span>
+              <span className="bloom-progress-bar-label">{d.label}</span>
             </div>
-          );
-        })}
+          ))}
+        </div>
+        <div className="bloom-progress-card-footer">
+          <span className="bloom-progress-card-stat">{totalWeekSessions} sessions this week</span>
+        </div>
       </div>
-      {insights.bestDay && (
-        <p className="bloom-progress-insight">
-          ✨ Your most productive day is <strong>{insights.bestDay}</strong>
-        </p>
+
+      {/* Achievements */}
+      {(insights.bestHabit || (insights.longestStreak && insights.longestStreak.days > 0)) && (
+        <div className="bloom-progress-card">
+          <h3 className="bloom-progress-card-title">Achievements</h3>
+          <div className="bloom-progress-achievements">
+            {insights.bestHabit && (
+              <div className="bloom-progress-achievement">
+                <div className="bloom-progress-achievement-icon">🏆</div>
+                <div className="bloom-progress-achievement-content">
+                  <div className="bloom-progress-achievement-title">Best Habit</div>
+                  <div className="bloom-progress-achievement-name">{insights.bestHabit.habitName}</div>
+                  <div className="bloom-progress-achievement-stat">{insights.bestHabit.completionRate}% rate</div>
+                </div>
+              </div>
+            )}
+            {insights.longestStreak && insights.longestStreak.days > 0 && (
+              <div className="bloom-progress-achievement">
+                <div className="bloom-progress-achievement-icon">🔥</div>
+                <div className="bloom-progress-achievement-content">
+                  <div className="bloom-progress-achievement-title">Longest Streak</div>
+                  <div className="bloom-progress-achievement-name">{insights.longestStreak.habitName}</div>
+                  <div className="bloom-progress-achievement-stat">{insights.longestStreak.days} days</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       )}
-    </div>
+    </>}
 
-    {/* Achievements */}
-    <div className="bloom-progress-achievements-card">
-      <h3 className="bloom-progress-section-title">Your Achievements</h3>
-      <div className="bloom-progress-achievements">
-        {insights.bestHabit && (
-          <div className="bloom-progress-achievement">
-            <div className="bloom-progress-achievement-icon">🏆</div>
-            <div className="bloom-progress-achievement-content">
-              <div className="bloom-progress-achievement-title">Best Performing Habit</div>
-              <div className="bloom-progress-achievement-name">{insights.bestHabit.habitName}</div>
-              <div className="bloom-progress-achievement-stat">
-                {insights.bestHabit.completionRate}% completion rate
-              </div>
-            </div>
-          </div>
-        )}
-        {insights.longestStreak && insights.longestStreak.days > 0 && (
-          <div className="bloom-progress-achievement">
-            <div className="bloom-progress-achievement-icon">🔥</div>
-            <div className="bloom-progress-achievement-content">
-              <div className="bloom-progress-achievement-title">Longest Streak</div>
-              <div className="bloom-progress-achievement-name">{insights.longestStreak.habitName}</div>
-              <div className="bloom-progress-achievement-stat">
-                {insights.longestStreak.days} day{insights.longestStreak.days !== 1 ? "s" : ""}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-
-    {/* Detailed Habit Analytics */}
-    {habitAnalytics.length > 0 && (
-      <div className="bloom-progress-analytics-card">
-        <h3 className="bloom-progress-section-title">Detailed Analytics</h3>
-        <p className="bloom-progress-section-subtitle">Individual habit performance with trends</p>
-        <div className="bloom-progress-analytics-list">
+    {/* HABITS TAB */}
+    {progressTab === "habits" && <>
+      {habitAnalytics.length === 0 ? (
+        <div className="bloom-progress-empty">
+          <div className="bloom-progress-empty-icon">📊</div>
+          <h3>No habits yet</h3>
+          <p>Add habits to start tracking your progress</p>
+        </div>
+      ) : (
+        <div className="bloom-progress-habits-list">
           {habitAnalytics.map(habit => (
-            <div key={habit.habitId} className="bloom-progress-analytics-item">
-              <div className="bloom-progress-analytics-header">
-                <div className="bloom-progress-analytics-name">{habit.habitName}</div>
-                <div className="bloom-progress-analytics-rate">{habit.completionRate}%</div>
+            <div key={habit.habitId} className="bloom-progress-habit-card">
+              <div className="bloom-progress-habit-header">
+                <div className="bloom-progress-habit-name">{habit.habitName}</div>
+                <div className="bloom-progress-habit-rate">{habit.completionRate}%</div>
               </div>
-              <div className="bloom-progress-analytics-bar">
+              <div className="bloom-progress-habit-bar">
                 <div
-                  className="bloom-progress-analytics-bar-fill"
+                  className="bloom-progress-habit-bar-fill"
                   style={{ width: `${habit.completionRate}%` }}
                 />
               </div>
-              <div className="bloom-progress-analytics-stats">
-                <div className="bloom-progress-analytics-stat">
-                  <span className="bloom-progress-analytics-stat-label">Current Streak</span>
-                  <span className="bloom-progress-analytics-stat-value">
-                    {habit.streak.current} day{habit.streak.current !== 1 ? "s" : ""}
-                  </span>
+              <div className="bloom-progress-habit-stats">
+                <div className="bloom-progress-habit-stat">
+                  <span className="bloom-progress-habit-stat-value">{habit.streak.current}d</span>
+                  <span className="bloom-progress-habit-stat-label">Current</span>
                 </div>
-                <div className="bloom-progress-analytics-stat">
-                  <span className="bloom-progress-analytics-stat-label">Longest Streak</span>
-                  <span className="bloom-progress-analytics-stat-value">
-                    {habit.streak.longest} day{habit.streak.longest !== 1 ? "s" : ""}
-                  </span>
+                <div className="bloom-progress-habit-stat">
+                  <span className="bloom-progress-habit-stat-value">{habit.streak.longest}d</span>
+                  <span className="bloom-progress-habit-stat-label">Best</span>
                 </div>
-                <div className="bloom-progress-analytics-stat">
-                  <span className="bloom-progress-analytics-stat-label">Weekly Avg</span>
-                  <span className="bloom-progress-analytics-stat-value">{habit.weeklyAverage}x</span>
+                <div className="bloom-progress-habit-stat">
+                  <span className="bloom-progress-habit-stat-value">{habit.weeklyAverage}x</span>
+                  <span className="bloom-progress-habit-stat-label">Weekly</span>
                 </div>
-                <div className="bloom-progress-analytics-stat">
-                  <span className="bloom-progress-analytics-stat-label">Trend</span>
-                  <span className="bloom-progress-analytics-stat-value">
-                    {habit.monthlyTrend === "up" && "📈"}
-                    {habit.monthlyTrend === "down" && "📉"}
-                    {habit.monthlyTrend === "stable" && "➡️"}
+                <div className="bloom-progress-habit-stat">
+                  <span className="bloom-progress-habit-stat-value">
+                    {habit.monthlyTrend === "up" && "↗"}
+                    {habit.monthlyTrend === "down" && "↘"}
+                    {habit.monthlyTrend === "stable" && "→"}
                   </span>
+                  <span className="bloom-progress-habit-stat-label">Trend</span>
                 </div>
               </div>
             </div>
           ))}
         </div>
+      )}
+    </>}
+
+    {/* INSIGHTS TAB */}
+    {progressTab === "insights" && <>
+      {/* Heatmap */}
+      <div className="bloom-progress-card">
+        <h3 className="bloom-progress-card-title">Productivity Pattern</h3>
+        <p className="bloom-progress-card-subtitle">Your most active days (last 30 days)</p>
+        <div className="bloom-progress-heatmap">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => {
+            const count = heatmap[day] || 0;
+            const maxVal = Math.max(...Object.values(heatmap), 1);
+            const intensity = count / maxVal;
+            const opacity = 0.15 + intensity * 0.85;
+            return (
+              <div key={day} className="bloom-progress-heatmap-day">
+                <div
+                  className="bloom-progress-heatmap-cell"
+                  style={{ backgroundColor: `rgba(16, 185, 129, ${opacity})` }}
+                >
+                  <span className="bloom-progress-heatmap-count">{count}</span>
+                </div>
+                <span className="bloom-progress-heatmap-label">{day}</span>
+              </div>
+            );
+          })}
+        </div>
+        {insights.bestDay && (
+          <div className="bloom-progress-insight">
+            <span className="bloom-progress-insight-icon">💡</span>
+            <span>You're most productive on <strong>{insights.bestDay}</strong>s</span>
+          </div>
+        )}
       </div>
-    )}
+
+      {/* Monthly Stats */}
+      <div className="bloom-progress-card">
+        <h3 className="bloom-progress-card-title">Monthly Summary</h3>
+        <div className="bloom-progress-summary">
+          <div className="bloom-progress-summary-item">
+            <div className="bloom-progress-summary-value">{insights.totalCompletions}</div>
+            <div className="bloom-progress-summary-label">Total Completions</div>
+          </div>
+          <div className="bloom-progress-summary-item">
+            <div className="bloom-progress-summary-value">{insights.activeHabits}</div>
+            <div className="bloom-progress-summary-label">Active Habits</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommendations */}
+      <div className="bloom-progress-card">
+        <h3 className="bloom-progress-card-title">Recommendations</h3>
+        <div className="bloom-progress-recommendations">
+          {completionRate < 50 && (
+            <div className="bloom-progress-recommendation">
+              <div className="bloom-progress-recommendation-icon">🎯</div>
+              <div className="bloom-progress-recommendation-text">
+                Try focusing on fewer habits to build consistency
+              </div>
+            </div>
+          )}
+          {overallStreak >= 7 && (
+            <div className="bloom-progress-recommendation">
+              <div className="bloom-progress-recommendation-icon">⭐</div>
+              <div className="bloom-progress-recommendation-text">
+                Amazing! You've built a {overallStreak}-day streak. Keep it going!
+              </div>
+            </div>
+          )}
+          {completionRate >= 80 && (
+            <div className="bloom-progress-recommendation">
+              <div className="bloom-progress-recommendation-icon">🚀</div>
+              <div className="bloom-progress-recommendation-text">
+                You're crushing it! Consider adding a new challenge
+              </div>
+            </div>
+          )}
+          {completionRate >= 50 && completionRate < 80 && overallStreak < 7 && (
+            <div className="bloom-progress-recommendation">
+              <div className="bloom-progress-recommendation-icon">💪</div>
+              <div className="bloom-progress-recommendation-text">
+                Good progress! Stay consistent to build longer streaks
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </>}
   </>;
 }
