@@ -60,6 +60,7 @@ export interface Database {
           icon: string | null;
           image_key: string | null;
           image_url: string | null;
+          category: string | null;
           is_active: boolean;
           created_at: string;
           updated_at: string;
@@ -76,6 +77,7 @@ export interface Database {
           icon?: string | null;
           image_key?: string | null;
           image_url?: string | null;
+          category?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -92,6 +94,7 @@ export interface Database {
           icon?: string | null;
           image_key?: string | null;
           image_url?: string | null;
+          category?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -331,6 +334,79 @@ export interface Database {
             foreignKeyName: "habit_session_goal_versions_user_id_fkey";
             columns: ["user_id"];
             referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      habit_categories: {
+        Row: {
+          id: string;
+          name: string;
+          description: string | null;
+          icon: string | null;
+          color: string | null;
+          image_key: string | null;
+          display_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          name: string;
+          description?: string | null;
+          icon?: string | null;
+          color?: string | null;
+          image_key?: string | null;
+          display_order: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          description?: string | null;
+          icon?: string | null;
+          color?: string | null;
+          image_key?: string | null;
+          display_order?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      habit_library: {
+        Row: {
+          id: string;
+          category_id: string;
+          name: string;
+          description: string | null;
+          image_key: string | null;
+          supports_timer: boolean;
+          display_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          category_id: string;
+          name: string;
+          description?: string | null;
+          image_key?: string | null;
+          supports_timer?: boolean;
+          display_order: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          category_id?: string;
+          name?: string;
+          description?: string | null;
+          image_key?: string | null;
+          supports_timer?: boolean;
+          display_order?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "habit_library_category_id_fkey";
+            columns: ["category_id"];
+            referencedRelation: "habit_categories";
             referencedColumns: ["id"];
           }
         ];

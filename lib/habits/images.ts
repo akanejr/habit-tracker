@@ -4,8 +4,10 @@
  * Imported as ES modules for reliable serving with Vercel deployment protection.
  */
 import { IMPORTED_PHOTOS } from "./photo-imports";
+import { CATEGORY_IMAGES } from "./category-images";
 
 export const HABIT_PHOTOS: Record<string, string> = IMPORTED_PHOTOS;
+export { CATEGORY_IMAGES };
 
 export type HabitPhotoKey = keyof typeof HABIT_PHOTOS;
 
@@ -175,26 +177,45 @@ export function getHabitPhotoKey(habitName: string): string {
 
 /**
  * Gets the photograph URL for a habit.
- * Priority: 1) User-uploaded image_url, 2) Default AI photograph, 3) Fallback
+ * Priority: 1) User-uploaded image_url, 2) image_key (habit or category), 3) Name-based matching, 4) Fallback
  */
 export function getHabitPhotoUrl(habit: {
   image_url?: string | null;
   image_key?: string | null;
   name: string;
+  category?: string | null;
 }): string {
   // Priority 1: User-uploaded photograph
   if (habit.image_url) {
     return habit.image_url;
   }
 
-  // Priority 2: Stored image key or name-based matching
-  const key = habit.image_key || getHabitPhotoKey(habit.name);
+  // Priority 2: Stored image key
+  if (habit.image_key) {
+    // Check habit photos first
+    if (habit.image_key in HABIT_PHOTOS) {
+      return HABIT_PHOTOS[habit.image_key];
+    }
+    // Check category images
+    if (habit.image_key in CATEGORY_IMAGES) {
+      return CATEGORY_IMAGES[habit.image_key];
+    }
+  }
 
-  // Priority 3: Default photograph from library
+  // Priority 3: Category fallback — use category cover image
+  if (habit.category) {
+    const categoryKey = `category-${habit.category}`;
+    if (categoryKey in CATEGORY_IMAGES) {
+      return CATEGORY_IMAGES[categoryKey];
+    }
+  }
+
+  // Priority 4: Name-based matching
+  const key = getHabitPhotoKey(habit.name);
   if (key in HABIT_PHOTOS) {
     return HABIT_PHOTOS[key];
   }
 
-  // Priority 4: Fallback photograph
+  // Priority 5: Fallback photograph
   return HABIT_PHOTOS.fallback;
 }
