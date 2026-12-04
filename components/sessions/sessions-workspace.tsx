@@ -501,6 +501,20 @@ type ActiveSessionTimerProps = {
 function ActiveSessionTimer({ session, habit, elapsed, timerError, enabled, demo, variant, cancelConfirm, pauseConfirm, completeConfirm, warningDismissed, onToggle, onComplete, onRequestCancel, onRequestPause, onRequestComplete, onCancel, onConfirmPause, onConfirmComplete, onKeepTimer, onContinue }: ActiveSessionTimerProps) {
   const running = session.status === "running";
   const stateId = `timer-state-${session.id}`;
+  
+  const showPauseConfirm = pauseConfirm === session.id && running;
+  const showCompleteConfirm = completeConfirm === session.id;
+  const showCancelConfirm = cancelConfirm === session.id;
+  const showActions = !showPauseConfirm && !showCompleteConfirm && !showCancelConfirm;
+  
+  const handleToggleClick = () => {
+    if (running) {
+      onRequestPause();
+    } else {
+      onToggle();
+    }
+  };
+  
   return <section className={`bloom-timer${variant === "card" ? " bloom-card-timer" : ""}`} aria-label={`Current timer for ${habit?.name ?? "habit"}`}>
     <div className="bloom-timer-heading">
       <div className="bloom-timer-copy">
@@ -510,12 +524,35 @@ function ActiveSessionTimer({ session, habit, elapsed, timerError, enabled, demo
       </div>
       {timerError ? <p role="alert">Timer state is inconsistent. Refresh before taking action.</p> : <p className="bloom-clock" role="timer" aria-live="off" aria-label={`Elapsed time ${duration(elapsed)}`}>{duration(elapsed)}</p>}
     </div>
-    <p className="bloom-timer-note">{demo ? "Simulated timer: this browser’s clock records the time." : "Elapsed display is an estimate. The server records the final time."}</p>
+    <p className="bloom-timer-note">{demo ? "Simulated timer: this browser's clock records the time." : "Elapsed display is an estimate. The server records the final time."}</p>
     {elapsed >= FOUR_HOURS_MS && !warningDismissed && <div className="bloom-warning" role="status">This timer has run for four hours or more. It will keep running until you pause, complete or cancel it. <button type="button" onClick={onContinue}>Continue timer</button></div>}
-    <div className="bloom-actions bloom-timer-actions"><button type="button" disabled={!enabled || timerError} onClick={onToggle}>{running ? "Pause" : "Resume"}</button><button type="button" className="bloom-primary" disabled={!enabled || timerError} onClick={onComplete}>Complete</button><button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onRequestCancel}>Cancel timer</button></div>
-    {cancelConfirm === session.id && <div className="bloom-confirm bloom-cancel-confirm" role="group" aria-labelledby={`cancel-prompt-${session.id}`}><p id={`cancel-prompt-${session.id}`} role="alert">Cancel this timer without recording a completed session?</p><button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onCancel}>Yes, cancel timer</button> <button type="button" onClick={onKeepTimer}>Keep timer</button></div>}
+    
+    {showActions && <div className="bloom-actions bloom-timer-actions">
+      <button type="button" disabled={!enabled || timerError} onClick={handleToggleClick}>{running ? "Pause" : "Resume"}</button>
+      <button type="button" className="bloom-primary" disabled={!enabled || timerError} onClick={onRequestComplete}>Complete</button>
+      <button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onRequestCancel}>Cancel timer</button>
+    </div>}
+    
+    {showPauseConfirm && <div className="bloom-confirm bloom-pause-confirm" role="group" aria-labelledby={`pause-prompt-${session.id}`}>
+      <p id={`pause-prompt-${session.id}`} role="alert">Pause this timer? You can resume it later.</p>
+      <button type="button" disabled={!enabled} onClick={onConfirmPause}>Yes, pause timer</button>
+      <button type="button" onClick={onKeepTimer}>Keep running</button>
+    </div>}
+    
+    {showCompleteConfirm && <div className="bloom-confirm bloom-complete-confirm" role="group" aria-labelledby={`complete-prompt-${session.id}`}>
+      <p id={`complete-prompt-${session.id}`} role="alert">Complete this timer and record the session?</p>
+      <button type="button" className="bloom-primary" disabled={!enabled} onClick={onConfirmComplete}>Yes, complete</button>
+      <button type="button" onClick={onKeepTimer}>Keep running</button>
+    </div>}
+    
+    {showCancelConfirm && <div className="bloom-confirm bloom-cancel-confirm" role="group" aria-labelledby={`cancel-prompt-${session.id}`}>
+      <p id={`cancel-prompt-${session.id}`} role="alert">Cancel this timer without recording a completed session?</p>
+      <button type="button" className="bloom-timer-cancel" disabled={!enabled} onClick={onCancel}>Yes, cancel timer</button>
+      <button type="button" onClick={onKeepTimer}>Keep timer</button>
+    </div>}
   </section>;
 }
+
 
 type HabitDetailsScreenProps = {
   habit: Habit;
