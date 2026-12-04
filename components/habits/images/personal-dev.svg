@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#8bc87a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#B7E4A8;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="personGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:0.4" />
+      <stop offset="100%" style="stop-color:#B7E4A8;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Growth glow -->
+  <ellipse cx="200" cy="150" rx="140" ry="110" fill="url(#glow)"/>
+  
+  <!-- Upward arrow (growth symbol) -->
+  <g transform="translate(200, 150)">
+    <!-- Arrow shaft -->
+    <rect x="-15" y="-40" width="30" height="80" rx="5" fill="url(#arrowGrad)" stroke="#6ba85f" stroke-width="2"/>
+    
+    <!-- Arrow head -->
+    <polygon points="0,-80 -40,-40 -20,-40 -20,-40 20,-40 40,-40" fill="url(#arrowGrad)" stroke="#6ba85f" stroke-width="2"/>
+    
+    <!-- Arrow details -->
+    <line x1="-10" y1="-20" x2="10" y2="-20" stroke="#6ba85f" stroke-width="2" opacity="0.5"/>
+    <line x1="-10" y1="0" x2="10" y2="0" stroke="#6ba85f" stroke-width="2" opacity="0.5"/>
+    <line x1="-10" y1="20" x2="10" y2="20" stroke="#6ba85f" stroke-width="2" opacity="0.5"/>
+  </g>
+  
+  <!-- Person silhouette (climbing/growing) -->
+  <g transform="translate(140, 180)">
+    <!-- Head -->
+    <circle cx="0" cy="-40" r="18" fill="url(#personGrad)"/>
+    
+    <!-- Torso -->
+    <path d="M -15 -22 Q -18 10 -12 35 L 12 35 Q 18 10 15 -22 Z" fill="url(#personGrad)"/>
+    
+    <!-- Left arm (reaching up) -->
+    <path d="M -15 -15 Q -30 -25 -40 -35 Q -43 -38 -40 -40 Q -32 -35 -18 -20 Z" fill="url(#personGrad)"/>
+    
+    <!-- Right arm (reaching up) -->
+    <path d="M 15 -15 Q 30 -30 40 -45 Q 43 -48 40 -50 Q 32 -40 18 -25 Z" fill="url(#personGrad)"/>
+    
+    <!-- Left leg -->
+    <path d="M -12 35 Q -18 55 -20 75 Q -21 80 -16 80 Q -14 75 -8 55 Z" fill="url(#personGrad)"/>
+    
+    <!-- Right leg -->
+    <path d="M 12 35 Q 18 55 20 75 Q 21 80 16 80 Q 14 75 8 55 Z" fill="url(#personGrad)"/>
+  </g>
+  
+  <!-- Growth stages (small to large) -->
+  <g transform="translate(80, 240)" opacity="0.5">
+    <!-- Seedling -->
+    <path d="M 0 0 Q -2 -10 0 -20" stroke="url(#personGrad)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-5" cy="-10" rx="6" ry="3" fill="url(#personGrad)" transform="rotate(-20 -5 -10)"/>
+    <ellipse cx="5" cy="-15" rx="6" ry="3" fill="url(#personGrad)" transform="rotate(20 5 -15)"/>
+  </g>
+  
+  <g transform="translate(320, 240)" opacity="0.5">
+    <!-- Small plant -->
+    <path d="M 0 0 Q -3 -15 0 -30" stroke="url(#personGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-8" cy="-15" rx="8" ry="4" fill="url(#personGrad)" transform="rotate(-25 -8 -15)"/>
+    <ellipse cx="8" cy="-22" rx="9" ry="4.5" fill="url(#personGrad)" transform="rotate(20 8 -22)"/>
+  </g>
+  
+  <!-- Steps/stairs -->
+  <g transform="translate(260, 220)" opacity="0.6">
+    <rect x="0" y="0" width="30" height="10" rx="2" fill="url(#personGrad)"/>
+    <rect x="10" y="-15" width="30" height="10" rx="2" fill="url(#personGrad)"/>
+    <rect x="20" y="-30" width="30" height="10" rx="2" fill="url(#personGrad)"/>
+    <rect x="30" y="-45" width="30" height="10" rx="2" fill="url(#personGrad)"/>
+  </g>
+  
+  <!-- Stars (achievements) -->
+  <g transform="translate(100, 80)" opacity="0.6">
+    <polygon points="0,-12 3,-4 12,-4 5,2 7,11 0,6 -7,11 -5,2 -12,-4 -3,-4" fill="#B7E4A8"/>
+  </g>
+  
+  <g transform="translate(300, 90)" opacity="0.5">
+    <polygon points="0,-10 2.5,-3.5 10,-3.5 4,1.5 6,9 0,5 -6,9 -4,1.5 -10,-3.5 -2.5,-3.5" fill="#B7E4A8"/>
+  </g>
+  
+  <g transform="translate(320, 140)" opacity="0.4">
+    <polygon points="0,-8 2,-2.5 8,-2.5 3,1 5,7 0,4 -5,7 -3,1 -8,-2.5 -2,-2.5" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Light bulb (insight) -->
+  <g transform="translate(90, 130)" opacity="0.5">
+    <circle cx="0" cy="0" r="12" fill="#B7E4A8"/>
+    <rect x="-4" y="12" width="8" height="6" rx="2" fill="#8bc87a"/>
+    <line x1="-2" y1="15" x2="2" y2="15" stroke="#6ba85f" stroke-width="1"/>
+    <line x1="-2" y1="17" x2="2" y2="17" stroke="#6ba85f" stroke-width="1"/>
+    <!-- Light rays -->
+    <line x1="0" y1="-18" x2="0" y2="-25" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <line x1="13" y1="-13" x2="18" y2="-18" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <line x1="-13" y1="-13" x2="-18" y2="-18" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </g>
+  
+  <!-- Decorative elements -->
+  <circle cx="80" cy="100" r="3" fill="#B7E4A8" opacity="0.5"/>
+  <circle cx="340" cy="180" r="2.5" fill="#B7E4A8" opacity="0.4"/>
+  <circle cx="70" cy="240" r="2" fill="#B7E4A8" opacity="0.35"/>
+  
+  <!-- Sparkles -->
+  <g transform="translate(240, 70)" opacity="0.6">
+    <line x1="0" y1="-6" x2="0" y2="6" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round"/>
+    <line x1="-6" y1="0" x2="6" y2="0" stroke="#B7E4A8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  
+  <g transform="translate(160, 100)" opacity="0.5">
+    <line x1="0" y1="-5" x2="0" y2="5" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-5" y1="0" x2="5" y2="0" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

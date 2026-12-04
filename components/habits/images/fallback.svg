@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2D6B3F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e4a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="patternGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#8bc87a;stop-opacity:0.2" />
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#B7E4A8;stop-opacity:0.4" />
+      <stop offset="70%" style="stop-color:#B7E4A8;stop-opacity:0.1" />
+      <stop offset="100%" style="stop-color:#B7E4A8;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  
+  <!-- Center glow -->
+  <ellipse cx="200" cy="150" rx="150" ry="120" fill="url(#centerGlow)"/>
+  
+  <!-- Geometric pattern - circles -->
+  <g opacity="0.4">
+    <!-- Large circles -->
+    <circle cx="100" cy="80" r="40" fill="none" stroke="url(#patternGrad)" stroke-width="2"/>
+    <circle cx="300" cy="80" r="35" fill="none" stroke="url(#patternGrad)" stroke-width="2"/>
+    <circle cx="100" cy="220" r="35" fill="none" stroke="url(#patternGrad)" stroke-width="2"/>
+    <circle cx="300" cy="220" r="40" fill="none" stroke="url(#patternGrad)" stroke-width="2"/>
+    
+    <!-- Medium circles -->
+    <circle cx="200" cy="60" r="25" fill="none" stroke="url(#patternGrad)" stroke-width="1.5"/>
+    <circle cx="200" cy="240" r="25" fill="none" stroke="url(#patternGrad)" stroke-width="1.5"/>
+    <circle cx="60" cy="150" r="20" fill="none" stroke="url(#patternGrad)" stroke-width="1.5"/>
+    <circle cx="340" cy="150" r="20" fill="none" stroke="url(#patternGrad)" stroke-width="1.5"/>
+  </g>
+  
+  <!-- Geometric pattern - hexagons -->
+  <g transform="translate(200, 150)" opacity="0.3">
+    <!-- Center hexagon -->
+    <polygon points="0,-50 43,-25 43,25 0,50 -43,25 -43,-25" fill="none" stroke="#B7E4A8" stroke-width="2"/>
+    
+    <!-- Surrounding hexagons -->
+    <polygon points="0,-100 43,-75 43,-25 0,-50 -43,-75 -43,-25" fill="none" stroke="#B7E4A8" stroke-width="1.5" opacity="0.7"/>
+    <polygon points="86,-50 129,-25 129,25 86,50 43,25 43,-25" fill="none" stroke="#B7E4A8" stroke-width="1.5" opacity="0.7"/>
+    <polygon points="86,50 129,75 129,125 86,150 43,125 43,75" fill="none" stroke="#B7E4A8" stroke-width="1.5" opacity="0.7"/>
+    <polygon points="0,100 43,125 43,175 0,200 -43,175 -43,125" fill="none" stroke="#B7E4A8" stroke-width="1.5" opacity="0.7"/>
+    <polygon points="-86,50 -43,75 -43,125 -86,150 -129,125 -129,75" fill="none" stroke="#B7E4A8" stroke-width="1.5" opacity="0.7"/>
+    <polygon points="-86,-50 -43,-25 -43,25 -86,50 -129,25 -129,-25" fill="none" stroke="#B7E4A8" stroke-width="1.5" opacity="0.7"/>
+  </g>
+  
+  <!-- Decorative dots -->
+  <g opacity="0.5">
+    <circle cx="150" cy="100" r="4" fill="#B7E4A8"/>
+    <circle cx="250" cy="100" r="3.5" fill="#B7E4A8"/>
+    <circle cx="150" cy="200" r="3.5" fill="#B7E4A8"/>
+    <circle cx="250" cy="200" r="4" fill="#B7E4A8"/>
+    
+    <circle cx="200" cy="80" r="3" fill="#B7E4A8"/>
+    <circle cx="200" cy="220" r="3" fill="#B7E4A8"/>
+    <circle cx="80" cy="150" r="3" fill="#B7E4A8"/>
+    <circle cx="320" cy="150" r="3" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Connecting lines -->
+  <g opacity="0.25" stroke="#B7E4A8" stroke-width="1.5" stroke-linecap="round">
+    <line x1="150" y1="100" x2="200" y2="80"/>
+    <line x1="250" y1="100" x2="200" y2="80"/>
+    <line x1="150" y1="100" x2="80" y2="150"/>
+    <line x1="250" y1="100" x2="320" y2="150"/>
+    <line x1="150" y1="200" x2="80" y2="150"/>
+    <line x1="250" y1="200" x2="320" y2="150"/>
+    <line x1="150" y1="200" x2="200" y2="220"/>
+    <line x1="250" y1="200" x2="200" y2="220"/>
+  </g>
+  
+  <!-- Central sprout icon -->
+  <g transform="translate(200, 150)" opacity="0.7">
+    <!-- Sprout -->
+    <path d="M 0 20 L 0 -10 M 0 -10 Q -15 -25 -20 -40 M 0 -10 Q 15 -25 20 -40" stroke="#B7E4A8" stroke-width="3" fill="none" stroke-linecap="round"/>
+    
+    <!-- Leaves -->
+    <ellipse cx="-20" cy="-40" rx="12" ry="6" fill="#B7E4A8" transform="rotate(-30 -20 -40)"/>
+    <ellipse cx="20" cy="-40" rx="12" ry="6" fill="#B7E4A8" transform="rotate(30 20 -40)"/>
+    
+    <!-- Small leaf details -->
+    <line x1="-20" y1="-40" x2="-12" y2="-35" stroke="#8bc87a" stroke-width="1" opacity="0.6"/>
+    <line x1="20" y1="-40" x2="12" y2="-35" stroke="#8bc87a" stroke-width="1" opacity="0.6"/>
+  </g>
+  
+  <!-- Subtle corner accents -->
+  <g opacity="0.3">
+    <!-- Top left -->
+    <path d="M 0 0 L 30 0 L 30 3 L 3 3 L 3 30 L 0 30 Z" fill="#B7E4A8"/>
+    
+    <!-- Top right -->
+    <path d="M 400 0 L 370 0 L 370 3 L 397 3 L 397 30 L 400 30 Z" fill="#B7E4A8"/>
+    
+    <!-- Bottom left -->
+    <path d="M 0 300 L 30 300 L 30 297 L 3 297 L 3 270 L 0 270 Z" fill="#B7E4A8"/>
+    
+    <!-- Bottom right -->
+    <path d="M 400 300 L 370 300 L 370 297 L 397 297 L 397 270 L 400 270 Z" fill="#B7E4A8"/>
+  </g>
+  
+  <!-- Floating particles -->
+  <g opacity="0.4">
+    <circle cx="120" cy="130" r="2" fill="#B7E4A8"/>
+    <circle cx="280" cy="130" r="2" fill="#B7E4A8"/>
+    <circle cx="120" cy="170" r="2" fill="#B7E4A8"/>
+    <circle cx="280" cy="170" r="2" fill="#B7E4A8"/>
+    
+    <circle cx="170" cy="110" r="1.5" fill="#B7E4A8"/>
+    <circle cx="230" cy="110" r="1.5" fill="#B7E4A8"/>
+    <circle cx="170" cy="190" r="1.5" fill="#B7E4A8"/>
+    <circle cx="230" cy="190" r="1.5" fill="#B7E4A8"/>
+  </g>
+</svg>

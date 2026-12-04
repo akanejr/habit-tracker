@@ -102,6 +102,67 @@ export function dailyHabitProgress(habitIds: readonly string[], sessions: readon
     percentage: visible.size ? Math.round(completed.size * 100 / visible.size) : 0 };
 }
 
+/**
+ * Determines if a habit is scheduled for today based on its frequency and targets.
+ * - Daily habits: Always scheduled
+ * - Weekly habits: Scheduled if weekly target not yet met
+ * - Custom habits: Always scheduled (day-of-week filtering not implemented)
+ */
+export function isHabitScheduledToday(
+  habit: { id: string; frequency: string; target_per_week: number | null },
+  sessions: readonly Session[],
+  today: string,
+  weekStartDay: string,
+): boolean {
+  if (habit.frequency === "daily") {
+    return true;
+  }
+
+  if (habit.frequency === "weekly" && habit.target_per_week !== null) {
+    // Count completed sessions this week
+    const weekSessions = sessions.filter(s =>
+      s.habit_id === habit.id &&
+      s.status === "completed" &&
+      s.completed_on !== null &&
+      s.completed_on >= weekStartDay &&
+      s.completed_on <= today
+    ).length;
+
+    // Scheduled if target not yet met
+    return weekSessions < habit.target_per_week;
+  }
+
+  // Custom frequency: assume always scheduled (no day-of-week data)
+  return true;
+}
+
+/**
+ * Counts incomplete habits scheduled for today.
+ * Excludes habits that are not scheduled or already completed today.
+ */
+export function countIncompleteHabits(
+  habits: readonly { id: string; frequency: string; target_per_week: number | null }[],
+  sessions: readonly Session[],
+  today: string,
+  weekStartDay: string,
+): number {
+  return habits.filter(habit => {
+    // Check if scheduled for today
+    if (!isHabitScheduledToday(habit, sessions, today, weekStartDay)) {
+      return false;
+    }
+
+    // Check if not yet completed today
+    const completedToday = sessions.some(s =>
+      s.habit_id === habit.id &&
+      s.status === "completed" &&
+      s.completed_on === today
+    );
+
+    return !completedToday;
+  }).length;
+}
+
 /** Display interpolation only. Persisted completion duration must always come from the server. */
 export function timerDisplayMs(session: Pick<Session, "id" | "status" | "duration_ms">, segments: readonly Segment[], nowMs: number): number {
   if (!Number.isFinite(nowMs)) throw new Error("Invalid display clock");
