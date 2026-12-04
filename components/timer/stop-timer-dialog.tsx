@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 type StopTimerDialogProps = {
   isOpen: boolean;
@@ -50,7 +51,7 @@ export function StopTimerDialog({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="bloom-stop-dialog-overlay"
       onClick={onCancel}
@@ -92,6 +93,7 @@ export function StopTimerDialog({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
