@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { getHabitPhotoUrl } from "@/lib/habits/images";
 import { getHabitColor } from "@/lib/habits/icons";
+import { StopTimerDialog } from "@/components/timer/stop-timer-dialog";
 import type { Habit } from "@/lib/sessions/client";
 
 type HabitCardProps = {
@@ -51,6 +53,7 @@ export function HabitCard({
   onTimerToggle,
   onTimerComplete,
 }: HabitCardProps) {
+  const [showStopDialog, setShowStopDialog] = useState(false);
   const photoUrl = getHabitPhotoUrl(habit);
   const habitColor = getHabitColor(habit);
 
@@ -147,7 +150,7 @@ export function HabitCard({
         {hasActiveTimer && (
           <button
             className="bloom-v2-card-stop"
-            onClick={onTimerComplete}
+            onClick={() => setShowStopDialog(true)}
             disabled={!enabled}
             type="button"
             aria-label="Stop session"
@@ -164,6 +167,17 @@ export function HabitCard({
         <h3 className="bloom-v2-card-title">{habit.name}</h3>
         {metaText && <p className="bloom-v2-card-meta">{metaText}</p>}
       </div>
+
+      {/* Stop Timer Confirmation Dialog */}
+      <StopTimerDialog
+        isOpen={showStopDialog}
+        habitName={habit.name}
+        onCancel={() => setShowStopDialog(false)}
+        onConfirm={() => {
+          setShowStopDialog(false);
+          onTimerComplete();
+        }}
+      />
 
     </div>
   );
