@@ -211,19 +211,32 @@ export async function checkAndAwardAchievements(
 }
 
 /**
- * Calculate XP needed for next level
+ * Calculate XP needed to advance from current level to next level
+ * XP needed = 100 * level^1.5
  */
 export function xpForNextLevel(currentLevel: number): number {
-  return Math.floor(100 * Math.pow(currentLevel + 1, 1.5));
+  return Math.floor(100 * Math.pow(currentLevel, 1.5));
+}
+
+/**
+ * Calculate total XP needed to reach a given level
+ */
+export function xpToReachLevel(level: number): number {
+  let total = 0;
+  for (let i = 1; i < level; i++) {
+    total += Math.floor(100 * Math.pow(i, 1.5));
+  }
+  return total;
 }
 
 /**
  * Calculate XP progress within current level
  */
 export function levelProgress(totalXP: number, currentLevel: number): number {
-  const currentLevelXP = Math.floor(100 * Math.pow(currentLevel, 1.5));
+  const currentLevelXP = xpToReachLevel(currentLevel);
   const nextLevelXP = xpForNextLevel(currentLevel);
   const progressXP = totalXP - currentLevelXP;
-  const neededXP = nextLevelXP - currentLevelXP;
-  return Math.min(100, Math.floor((progressXP / neededXP) * 100));
+  const neededXP = nextLevelXP;
+  if (neededXP <= 0) return 100;
+  return Math.min(100, Math.max(0, Math.floor((progressXP / neededXP) * 100)));
 }

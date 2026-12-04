@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { getUserXP, levelProgress, xpForNextLevel, type UserXP } from "@/lib/gamification/client";
+import { getUserXP, levelProgress, xpForNextLevel, xpToReachLevel, type UserXP } from "@/lib/gamification/client";
 
 type XPCardProps = {
   userId: string;
@@ -46,10 +46,8 @@ export function XPCard({ userId, className = "" }: XPCardProps) {
   }
 
   const progress = levelProgress(userXP.total_xp, userXP.current_level);
-  const nextLevelXP = xpForNextLevel(userXP.current_level);
-  const currentLevelXP = Math.floor(100 * Math.pow(userXP.current_level, 1.5));
-  const xpInLevel = userXP.total_xp - currentLevelXP;
-  const xpNeeded = nextLevelXP - currentLevelXP;
+  const xpNeeded = xpForNextLevel(userXP.current_level);
+  const xpInLevel = userXP.total_xp - xpToReachLevel(userXP.current_level);
 
   return (
     <div className={`bloom-xp-card ${className}`}>
