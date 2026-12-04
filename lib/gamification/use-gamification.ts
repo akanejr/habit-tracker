@@ -49,12 +49,28 @@ export function useGamification(): UseGamificationReturn {
     try {
       const client = createClient();
       
+      // Fetch fresh data from database
+      const { data: freshSessions } = await client
+        .from("habit_sessions")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("status", "completed");
+      
+      const { data: freshHabits } = await client
+        .from("habits")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("is_active", true);
+      
+      const sessionsToUse = (freshSessions || []) as SessionRow[];
+      const habitsToUse = (freshHabits || []) as Habit[];
+      
       // Calculate base XP (10 per completion)
       let xp = 10;
       
       // Calculate streak bonus
-      const habitSessions = sessions
-        .filter(s => s.habit_id === habit.id && s.status === "completed" && s.completed_on)
+      const habitSessions = sessionsToUse
+        .filter(s => s.habit_id === habit.id && s.completed_on)
         .map(s => s.completed_on!)
         .sort((a, b) => b.localeCompare(a));
       
@@ -83,12 +99,12 @@ export function useGamification(): UseGamificationReturn {
       
       // Check if all habits completed today
       const today = new Date().toISOString().split("T")[0];
-      const completedToday = allHabits.filter(h => 
-        sessions.some(s => s.habit_id === h.id && s.status === "completed" && s.completed_on === today)
+      const completedToday = habitsToUse.filter(h => 
+        sessionsToUse.some(s => s.habit_id === h.id && s.completed_on === today)
       ).length;
       
       let dailyBonus = 0;
-      if (completedToday === allHabits.length && allHabits.length > 0) {
+      if (completedToday === habitsToUse.length && habitsToUse.length > 0) {
         dailyBonus = 25;
         xp += dailyBonus;
       }
@@ -133,10 +149,10 @@ export function useGamification(): UseGamificationReturn {
       
       // Check for achievements
       const stats = {
-        totalCompletions: sessions.filter(s => s.status === "completed").length,
+        totalCompletions: sessionsToUse.length,
         maxStreak: streak,
         perfectDaysStreak: 0, // TODO: calculate this
-        activeHabits: allHabits.length,
+        activeHabits: habitsToUse.length,
         currentLevel: xpGain.newLevel,
       };
       
